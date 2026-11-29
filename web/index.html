@@ -66,6 +66,12 @@ button{cursor:pointer}
 .sec{display:flex;flex-direction:column;gap:10px;margin-top:22px}
 .sec>.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 
+.bi{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.btn.sm .bi{width:18px;height:18px}
+.btn.ico-only{min-width:44px;padding:0 10px}
+.btn.ico-only:not(.sm) .bi{width:24px;height:24px}
+.ui-icons .tab span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ui-icons .tab svg{width:28px;height:28px}
 .btn{min-height:48px;padding:0 16px;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px}
 .btn.primary{background:var(--accent);border-color:transparent;color:var(--on-accent)}
 .btn.ghost{background:transparent}
@@ -185,6 +191,22 @@ textarea.desc1{min-height:68px;height:68px;overflow-y:auto;resize:none;padding-b
 select.txt{appearance:auto;min-height:40px;padding:6px 10px;font-size:15px}
 .cathead{font:600 13px var(--f-body);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);padding:14px 0 4px}
 .sheet .cathead{padding:12px 0 2px}
+.acc{border-bottom:1px solid var(--line)}
+.acc>summary{list-style:none;display:flex;align-items:center;gap:10px;min-height:50px;cursor:pointer;font:600 16px var(--f-body);color:var(--ink)}
+.acc>summary::-webkit-details-marker{display:none}
+.acc>summary::before{content:'\25B8';color:var(--muted);transition:transform .15s;display:inline-block;width:14px;text-align:center;line-height:1;font-size:14px}
+.acc[open]>summary::before{transform:rotate(90deg)}
+.acc .cnt{margin-left:auto;color:var(--muted);font-weight:500;font-size:13px}
+.acc>.accbody{display:flex;flex-direction:column;gap:8px;padding:2px 0 14px}
+.sheet .acc>.accbody{gap:0;padding:0 0 6px}
+.pksearch{padding:0 0 8px}
+.subh{font:600 13px var(--f-body);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-top:6px}
+.routebox{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+.routebox svg{width:100%;height:auto;max-height:240px;display:block;background:var(--surface2);border-radius:6px}
+.routebox.sm svg{max-height:150px}
+.route-ln{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.route-s{fill:var(--up)}.route-e{fill:var(--accent)}
+.routebox .meta{font-size:14px;color:var(--muted)}
 .durrow{display:flex;align-items:center;gap:10px;margin-top:10px}
 .durrow label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
 .durrow select.txt{width:auto;min-width:88px;min-height:46px;font-size:18px;font-weight:600}
@@ -231,6 +253,7 @@ img{max-width:100%}
 <div class="app"><div id="view"></div></div>
 <nav id="nav" aria-label="Nawigacja"></nav>
 <div id="sheet-root"></div>
+<input type="file" id="gpx-file" hidden>
 
 <script>
 (function(){
@@ -239,9 +262,14 @@ img{max-width:100%}
 var KEY='dziennik-treningowy-v1';
 var APP_BUILD='__BUILD__',APP_BUILT='__BUILT__';
 var isDev=APP_BUILD.indexOf('__')===0;
-var THEME_KEY='dz-theme';
+var THEME_KEY='dz-theme',UI_KEY='dz-ui';
+function getUI(){try{return localStorage.getItem(UI_KEY)==='text'?'text':'icons';}catch(e){return 'icons';}}
+function setUI(v){try{localStorage.setItem(UI_KEY,v==='text'?'text':'icons');}catch(e){}}
+var UI=getUI();
+function applyUI(){document.documentElement.classList.toggle('ui-icons',UI==='icons');}
+applyUI();
 var LANGS=['pl','en','de'],LOC={pl:'pl-PL',en:'en-GB',de:'de-DE'},LANG_KEY='dz-lang';
-var I18N={"Dziennik treningowy":["Workout Log","Trainingstagebuch"],"Nawigacja":["Navigation","Navigation"],"Treningi":["Workouts","Trainings"],"Kalendarz":["Calendar","Kalender"],"Postępy":["Progress","Fortschritt"],"Ćwiczenia":["Exercises","Übungen"],"+ Ćwiczenia":["+ Exercises","+ Übungen"],"+ Cardio":["+ Cardio","+ Cardio"],"Gotowe":["Done","Fertig"],"Wczytywanie…":["Loading…","Wird geladen…"],"Zamknij":["Close","Schließen"],"Wróć":["Back","Zurück"],"Usuń":["Delete","Löschen"],"Dodaj":["Add","Hinzufügen"],"Utwórz":["Create","Erstellen"],"Potwierdź":["Confirm","Bestätigen"],"Dzisiaj":["Today","Heute"],"Cardio":["Cardio","Cardio"],"Siłownia":["Gym","Fitnessstudio"],"{n} {w} · ostatni {d}":["{n} {w} · last {d}","{n} {w} · zuletzt {d}"],"Twoje treningi w jednym miejscu":["Your workouts in one place","Deine Trainings an einem Ort"],"Brak treningów":["No workouts yet","Noch keine Trainings"],"Dodaj pierwszy trening. Jeśli masz kopię zapasową, wczytasz ją w ustawieniach (ikona zębatki).":["Add your first workout. If you have a backup, you can restore it in settings (gear icon).","Füge dein erstes Training hinzu. Wenn du eine Sicherung hast, kannst du sie in den Einstellungen (Zahnrad-Symbol) laden."],"Zacznij nowy trening":["Start a new workout","Neues Training beginnen"],"Otwórz ustawienia":["Open settings","Einstellungen öffnen"],"Tylko cardio":["Cardio only","Nur Cardio"],"Nowy trening":["New workout","Neues Training"],"trening|treningi|treningów":["workout|workouts","Training|Trainings"],"ćwiczenie|ćwiczenia|ćwiczeń":["exercise|exercises","Übung|Übungen"],"seria|serie|serii":["set|sets","Satz|Sätze"],"serii|seriach|seriach":["set|sets","Satz|Sätzen"],"zapis|zapisy|zapisów":["entry|entries","Eintrag|Einträge"],"Poprzedni miesiąc":["Previous month","Vorheriger Monat"],"Następny miesiąc":["Next month","Nächster Monat"],"Dni miesiąca":["Days of the month","Tage des Monats"],"Pn":["Mo","Mo"],"Wt":["Tu","Di"],"Śr":["We","Mi"],"Cz":["Th","Do"],"Pt":["Fr","Fr"],"So":["Sa","Sa"],"Nd":["Su","So"],", dzień treningowy":[", workout day",", Trainingstag"],"Treningi w tym miesiącu: {n}":["Workouts this month: {n}","Trainings in diesem Monat: {n}"],"W tym miesiącu brak treningów":["No workouts this month","Keine Trainings in diesem Monat"],"zielony dzień z ptaszkiem to trening":["a green day with a check mark is a workout","ein grüner Tag mit Haken ist ein Training"],"Kliknij dzień, aby zobaczyć szczegóły.":["Tap a day to see the details.","Tippe auf einen Tag, um die Details zu sehen."],"Szczegóły dnia":["Day details","Tagesdetails"],"Brak treningu":["No workout","Kein Training"],"Dodaj trening w tym dniu":["Add a workout on this day","Training an diesem Tag hinzufügen"],"{n} kg tonażu":["{n} kg volume","{n} kg Volumen"],"Edytuj trening":["Edit workout","Training bearbeiten"],"Statystyki z Twoich treningów":["Statistics from your workouts","Statistiken aus deinen Trainings"],"Brak danych. Zapisz pierwszy trening, a tutaj pojawią się statystyki i trendy ćwiczeń.":["No data yet. Save your first workout and statistics and exercise trends will appear here.","Noch keine Daten. Speichere dein erstes Training, dann erscheinen hier Statistiken und Trends."],"Zakres":["Range","Zeitraum"],"30 dni":["30 days","30 Tage"],"90 dni":["90 days","90 Tage"],"Wszystko":["All","Alles"],"Podsumowanie":["Summary","Zusammenfassung"],"średnio na tydzień":["on average per week","im Schnitt pro Woche"],"kg tonażu w {n} {w}":["kg volume in {n} {w}","kg Volumen in {n} {w}"],"km cardio":["km cardio","km Cardio"],"Treningi w tygodniach":["Workouts per week","Trainings pro Woche"],"Liczba treningów w ostatnich 8 tygodniach":["Number of workouts in the last 8 weeks","Anzahl der Trainings in den letzten 8 Wochen"],"Ostatnio {d}: {v} kg tonażu":["Last on {d}: {v} kg volume","Zuletzt am {d}: {v} kg Volumen"]," (poprzednio {v})":[" (previous {v})"," (davor {v})"],"Najcięższa seria: {kg} kg ({d} kg)":["Heaviest set: {kg} kg ({d} kg)","Schwerster Satz: {kg} kg ({d} kg)"],"Od pierwszego zapisu: {p} tonażu":["Since first entry: {p} volume","Seit dem ersten Eintrag: {p} Volumen"],"Rekord: {kg} kg ({d})":["Record: {kg} kg ({d})","Rekord: {kg} kg ({d})"],"Szac. 1RM: ~{v} kg":["Est. 1RM: ~{v} kg","Gesch. 1RM: ~{v} kg"],"Ostatnio {d}: {v} km/h":["Last on {d}: {v} km/h","Zuletzt am {d}: {v} km/h"],"Ostatnio {d}":["Last on {d}","Zuletzt am {d}"],"▲ Progres {p}":["▲ Progress {p}","▲ Fortschritt {p}"],"▼ Regres {p}":["▼ Decline {p}","▼ Rückschritt {p}"],"● Bez zmian":["● No change","● Unverändert"],"Pierwszy zapis":["First entry","Erster Eintrag"],"Tonaż to suma powtórzeń × ciężar ze wszystkich serii. Progres i regres porównują dwa ostatnie treningi danego ćwiczenia (zmiana powyżej 2%). Szac. 1RM liczony wzorem Epleya z serii do 12 powtórzeń.":["Volume is the sum of reps × weight across all sets. Progress and decline compare the last two workouts of an exercise (a change above 2%). Est. 1RM is calculated with the Epley formula from sets of up to 12 reps.","Volumen ist die Summe aus Wiederholungen × Gewicht über alle Sätze. Fortschritt und Rückschritt vergleichen die letzten beiden Trainings einer Übung (Änderung über 2 %). Der geschätzte 1RM wird mit der Epley-Formel aus Sätzen mit bis zu 12 Wiederholungen berechnet."],"Twoja lista do wybierania w treningu":["Your list to choose from in a workout","Deine Auswahlliste für das Training"],"Ukryj opis":["Hide description","Beschreibung ausblenden"],"Pokaż opis":["Show description","Beschreibung anzeigen"],"Nazwa ćwiczenia":["Exercise name","Name der Übung"],"Opis ćwiczenia (np. maszyna, chwyt, ustawienie)":["Exercise description (e.g. machine, grip, setup)","Beschreibung der Übung (z. B. Gerät, Griff, Einstellung)"],"Nazwa urządzenia":["Machine name","Name des Geräts"],"Opis urządzenia (np. ustawienie, nachylenie, tempo)":["Machine description (e.g. setup, incline, pace)","Beschreibung des Geräts (z. B. Einstellung, Steigung, Tempo)"],"Nowe ćwiczenie":["New exercise","Neue Übung"],"Nowe urządzenie":["New machine","Neues Gerät"],"Usunięcie z listy nie kasuje historii. Dawne treningi zostają w treningach i statystykach.":["Removing from the list does not delete history. Past workouts stay in your workouts and statistics.","Das Entfernen aus der Liste löscht den Verlauf nicht. Frühere Trainings bleiben in den Trainings und Statistiken erhalten."],"Biceps":["Biceps","Bizeps"],"Kaptury":["Shrugs","Schulterheben"],"Klatka i triceps":["Chest and triceps","Brust und Trizeps"],"Rozpiętki":["Chest flyes","Fliegende"],"Ściąganie do klatki":["Lat pulldown","Latziehen"],"Grzbiet":["Back","Rücken"],"Rowerek stacjonarny":["Exercise bike","Heimtrainer"],"Bieżnia":["Treadmill","Laufband"],"Ustawienia":["Settings","Einstellungen"],"Wygląd":["Appearance","Darstellung"],"Motyw":["Theme","Design"],"Systemowy":["System","System"],"Jasny":["Light","Hell"],"Ciemny":["Dark","Dunkel"],"Systemowy dopasowuje się do ustawień telefonu.":["System follows your phone settings.","System folgt den Einstellungen deines Telefons."],"Język":["Language","Sprache"],"Aplikacja":["App","App"],"Wersja: {v}":["Version: {v}","Version: {v}"],"lokalna (rozwojowa)":["local (development)","lokal (Entwicklung)"],"Sprawdź aktualizacje":["Check for updates","Nach Updates suchen"],"Dane":["Data","Daten"],"Treningi zapisują się w pamięci tej aplikacji na telefonie. Zrób kopię zapasową przed czyszczeniem danych przeglądarki lub zmianą telefonu.":["Workouts are saved in this app's storage on your phone. Make a backup before clearing browser data or switching phones.","Trainings werden im Speicher dieser App auf deinem Telefon gesichert. Erstelle eine Sicherung, bevor du Browserdaten löschst oder das Telefon wechselst."],"Zapisz kopię zapasową (JSON)":["Save backup (JSON)","Sicherung speichern (JSON)"],"Wczytaj kopię zapasową":["Restore backup","Sicherung laden"],"Pobierz wszystko jako CSV":["Download everything as CSV","Alles als CSV herunterladen"],"Skopiuj kopię jako tekst":["Copy backup as text","Sicherung als Text kopieren"],"Wklej kopię z tekstu":["Paste backup from text","Sicherung aus Text einfügen"],"Sprawdzam…":["Checking…","Prüfe…"],"Nie udało się sprawdzić. Połącz się z internetem i spróbuj ponownie.":["Could not check. Connect to the internet and try again.","Prüfung fehlgeschlagen. Verbinde dich mit dem Internet und versuche es erneut."],"Dostępna nowa wersja: {v}.":["A new version is available: {v}.","Eine neue Version ist verfügbar: {v}."],"Zaktualizuj teraz":["Update now","Jetzt aktualisieren"],"Twoje treningi zostają bez zmian.":["Your workouts stay unchanged.","Deine Trainings bleiben unverändert."],"Masz najnowszą wersję ({v}).":["You have the latest version ({v}).","Du hast die neueste Version ({v})."],"Aktualizuję…":["Updating…","Aktualisiere…"],"Skopiuj do schowka":["Copy to clipboard","In die Zwischenablage kopieren"],"Wklej tutaj zawartość kopii zapasowej (tekst zaczynający się od {\"app\":\"dziennik-treningowy\"…).":["Paste the backup contents here (text starting with {\"app\":\"dziennik-treningowy\"…).","Füge hier den Inhalt der Sicherung ein (Text, der mit {\"app\":\"dziennik-treningowy\"… beginnt)."],"Wklej kopię zapasową":["Paste backup","Sicherung einfügen"],"Wczytaj wklejone dane":["Load pasted data","Eingefügte Daten laden"],"Skopiowano. Wklej do notatki lub e-maila.":["Copied. Paste it into a note or an email.","Kopiert. Füge es in eine Notiz oder E-Mail ein."],"Nie udało się skopiować automatycznie. Zaznacz tekst i skopiuj ręcznie.":["Could not copy automatically. Select the text and copy it manually.","Automatisches Kopieren fehlgeschlagen. Markiere den Text und kopiere ihn manuell."],"Zapisz lub wyślij plik":["Save or send the file","Datei speichern oder senden"],"Wybierz, gdzie zapisać plik (np. Dysk Google, Pliki albo e-mail).":["Choose where to save the file (e.g. Google Drive, Files or email).","Wähle, wo die Datei gespeichert werden soll (z. B. Google Drive, Dateien oder E-Mail)."],"Anulowano.":["Cancelled.","Abgebrochen."],"Zapis pliku nie jest tu dostępny. Skopiuj zawartość i wklej do notatki lub e-maila, a potem zapisz ją jako plik.":["Saving files is not available here. Copy the contents, paste them into a note or an email, then save it as a file.","Das Speichern von Dateien ist hier nicht verfügbar. Kopiere den Inhalt, füge ihn in eine Notiz oder E-Mail ein und speichere ihn dann als Datei."],"Plik zapisany w pobranych. Jeśli go nie widzisz, użyj „Skopiuj kopię jako tekst”.":["File saved to downloads. If you do not see it, use “Copy backup as text”.","Datei in den Downloads gespeichert. Wenn du sie nicht siehst, nutze „Sicherung als Text kopieren“."],"Nie udało się zapisać pliku. Skopiuj zawartość ręcznie.":["Could not save the file. Copy the contents manually.","Datei konnte nicht gespeichert werden. Kopiere den Inhalt manuell."],"Wczytano {n} {w} z kopii.":["Restored {n} {w} from the backup.","{n} {w} aus der Sicherung geladen."],"To nie jest poprawna kopia z tej aplikacji.":["This is not a valid backup from this app.","Das ist keine gültige Sicherung aus dieser App."],"Nie udało się odczytać pliku. Użyj „Wklej kopię z tekstu”.":["Could not read the file. Use “Paste backup from text”.","Datei konnte nicht gelesen werden. Nutze „Sicherung aus Text einfügen“."],"Skopiuj ten tekst i zapisz go w notatce lub wyślij sobie e-mailem. Wczytasz go przyciskiem „Wklej kopię z tekstu”.":["Copy this text and save it in a note or email it to yourself. You can restore it with the “Paste backup from text” button.","Kopiere diesen Text und speichere ihn in einer Notiz oder sende ihn dir per E-Mail. Du kannst ihn mit der Schaltfläche „Sicherung aus Text einfügen“ laden."],"data":["date","Datum"],"typ":["type","Typ"],"nazwa":["name","Name"],"seria":["set","Satz"],"powtórzenia":["reps","Wiederholungen"],"minuty":["minutes","Minuten"],"notatka":["note","Notiz"],"siłownia":["gym","Fitnessstudio"],"cardio":["cardio","Cardio"],"Wróć do treningów":["Back to workouts","Zurück zu den Trainings"],"Niezapisane zmiany":["Unsaved changes","Nicht gespeicherte Änderungen"],"Niezapisane zmiany. Kliknij zielony ptaszek, aby zatwierdzić.":["Unsaved changes. Tap the green check to confirm.","Nicht gespeicherte Änderungen. Tippe auf den grünen Haken, um zu bestätigen."],"Zapisano ✓":["Saved ✓","Gespeichert ✓"],"Zapisywanie…":["Saving…","Speichern…"],"Limit danych jest pełny. Usuń stare treningi.":["Data limit reached. Delete old workouts.","Datenlimit erreicht. Lösche alte Trainings."],"Nie zapisano. Zmień coś, aby spróbować ponownie.":["Not saved. Change something to try again.","Nicht gespeichert. Ändere etwas, um es erneut zu versuchen."],"Zmień datę treningu":["Change workout date","Trainingsdatum ändern"],"Notatka do treningu, np. miałem mało czasu":["Workout note, e.g. I was short on time","Notiz zum Training, z. B. ich hatte wenig Zeit"],"Notatka do treningu":["Workout note","Notiz zum Training"],"Opis: {name}":["Description: {name}","Beschreibung: {name}"],"Zatwierdź opis":["Confirm description","Beschreibung bestätigen"],"Opis urządzenia":["Machine description","Gerätebeschreibung"],"Opis ćwiczenia":["Exercise description","Übungsbeschreibung"],"Brak opisu. Dodasz go w zakładce Ćwiczenia.":["No description. You can add one in the Exercises tab.","Keine Beschreibung. Du kannst sie im Tab „Übungen“ hinzufügen."],"Poprzednio {d}: {v}":["Previous {d}: {v}","Vorher {d}: {v}"],"czas (min)":["time (min)","Zeit (min)"],"Wybierz ćwiczenia z listy. Możesz zaznaczyć kilka naraz i uzupełniać je naprzemiennie.":["Choose exercises from the list. You can select several at once and fill them in alternately.","Wähle Übungen aus der Liste. Du kannst mehrere gleichzeitig auswählen und abwechselnd ausfüllen."],"Wybierz ćwiczenia":["Choose exercises","Übungen auswählen"],"powt.":["reps","Wdh."],"Powtórzenia, seria {n}":["Reps, set {n}","Wiederholungen, Satz {n}"],"Ciężar w kg, seria {n}":["Weight in kg, set {n}","Gewicht in kg, Satz {n}"],"Usuń serię {n}":["Delete set {n}","Satz {n} löschen"],"+ Seria":["+ Set","+ Satz"],"Wstaw z poprzedniego":["Copy from previous","Vom letzten übernehmen"],"Notatka do ćwiczenia, np. bolał bark":["Exercise note, e.g. my shoulder hurt","Notiz zur Übung, z. B. Schulter tat weh"],"Notatka do ćwiczenia":["Exercise note","Notiz zur Übung"],"Usuń cały trening":["Delete the whole workout","Ganzes Training löschen"],"Wybierz datę treningu":["Choose workout date","Trainingsdatum wählen"],"Data treningu":["Workout date","Trainingsdatum"],", jest już trening":[", already has a workout",", hat bereits ein Training"],"Zielone dni mają już zapisany trening.":["Green days already have a workout saved.","Grüne Tage haben bereits ein gespeichertes Training."],"w treningu":["in workout","im Training"],"Dodaj cardio":["Add cardio","Cardio hinzufügen"],"Dodaj ćwiczenia":["Add exercises","Übungen hinzufügen"],"Dodaj do treningu":["Add to workout","Zum Training hinzufügen"],"Dodaj do treningu ({n})":["Add to workout ({n})","Zum Training hinzufügen ({n})"],"Nie można teraz połączyć się z zapisem. Widoczne dane mogą być nieaktualne.":["Cannot connect to storage right now. The data shown may be out of date.","Speicher ist gerade nicht erreichbar. Die angezeigten Daten sind möglicherweise veraltet."],"Zapis w koncie jest niedostępny ({code}). Dane zostają tylko w tej karcie.":["Account storage is unavailable ({code}). Data stays only in this tab.","Der Kontospeicher ist nicht verfügbar ({code}). Die Daten bleiben nur in diesem Tab."],"błąd":["error","Fehler"],"Kategorie":["Categories","Kategorien"],"Kategoria":["Category","Kategorie"],"Bez kategorii":["Uncategorized","Ohne Kategorie"],"Nowa kategoria":["New category","Neue Kategorie"],"Nazwa kategorii":["Category name","Name der Kategorie"],"Kategorie są opcjonalne. Pomagają pogrupować ćwiczenia, np. według partii mięśni. Usunięcie kategorii nie usuwa ćwiczeń, trafią do „Bez kategorii”.":["Categories are optional. They help group exercises, e.g. by muscle group. Deleting a category does not delete its exercises; they move to “Uncategorized”.","Kategorien sind optional. Sie helfen, Übungen zu gruppieren, z. B. nach Muskelgruppen. Das Löschen einer Kategorie löscht die Übungen nicht, sie wandern nach „Ohne Kategorie“."],"czas treningu (min)":["workout duration (min)","Trainingsdauer (min)"],"Czas treningu":["Workout duration","Trainingsdauer"],"Czas treningu: {v}":["Duration: {v}","Dauer: {v}"],"Średnio {a} · najdłuższy {m}":["Average {a} · longest {m}","Durchschnitt {a} · längstes {m}"],"Czas trwania ostatnich treningów w minutach":["Duration of recent workouts in minutes","Dauer der letzten Trainings in Minuten"],"Brak zapisanego czasu treningów. Dodasz go w edytorze treningu.":["No workout duration recorded yet. You can add it in the workout editor.","Noch keine Trainingsdauer erfasst. Du kannst sie im Trainingseditor eintragen."],"kategoria":["category","Kategorie"],"godziny":["hours","Stunden"]};
+var I18N={"Dziennik treningowy":["Workout Log","Trainingstagebuch"],"Nawigacja":["Navigation","Navigation"],"Treningi":["Workouts","Trainings"],"Kalendarz":["Calendar","Kalender"],"Postępy":["Progress","Fortschritt"],"Ćwiczenia":["Exercises","Übungen"],"+ Ćwiczenia":["+ Exercises","+ Übungen"],"+ Cardio":["+ Cardio","+ Cardio"],"Gotowe":["Done","Fertig"],"Wczytywanie…":["Loading…","Wird geladen…"],"Zamknij":["Close","Schließen"],"Wróć":["Back","Zurück"],"Usuń":["Delete","Löschen"],"Dodaj":["Add","Hinzufügen"],"Utwórz":["Create","Erstellen"],"Potwierdź":["Confirm","Bestätigen"],"Dzisiaj":["Today","Heute"],"Cardio":["Cardio","Cardio"],"Siłownia":["Gym","Fitnessstudio"],"{n} {w} · ostatni {d}":["{n} {w} · last {d}","{n} {w} · zuletzt {d}"],"Twoje treningi w jednym miejscu":["Your workouts in one place","Deine Trainings an einem Ort"],"Brak treningów":["No workouts yet","Noch keine Trainings"],"Dodaj pierwszy trening. Jeśli masz kopię zapasową, wczytasz ją w ustawieniach (ikona zębatki).":["Add your first workout. If you have a backup, you can restore it in settings (gear icon).","Füge dein erstes Training hinzu. Wenn du eine Sicherung hast, kannst du sie in den Einstellungen (Zahnrad-Symbol) laden."],"Zacznij nowy trening":["Start a new workout","Neues Training beginnen"],"Otwórz ustawienia":["Open settings","Einstellungen öffnen"],"Tylko cardio":["Cardio only","Nur Cardio"],"Nowy trening":["New workout","Neues Training"],"trening|treningi|treningów":["workout|workouts","Training|Trainings"],"ćwiczenie|ćwiczenia|ćwiczeń":["exercise|exercises","Übung|Übungen"],"seria|serie|serii":["set|sets","Satz|Sätze"],"serii|seriach|seriach":["set|sets","Satz|Sätzen"],"zapis|zapisy|zapisów":["entry|entries","Eintrag|Einträge"],"Poprzedni miesiąc":["Previous month","Vorheriger Monat"],"Następny miesiąc":["Next month","Nächster Monat"],"Dni miesiąca":["Days of the month","Tage des Monats"],"Pn":["Mo","Mo"],"Wt":["Tu","Di"],"Śr":["We","Mi"],"Cz":["Th","Do"],"Pt":["Fr","Fr"],"So":["Sa","Sa"],"Nd":["Su","So"],", dzień treningowy":[", workout day",", Trainingstag"],"Treningi w tym miesiącu: {n}":["Workouts this month: {n}","Trainings in diesem Monat: {n}"],"W tym miesiącu brak treningów":["No workouts this month","Keine Trainings in diesem Monat"],"zielony dzień z ptaszkiem to trening":["a green day with a check mark is a workout","ein grüner Tag mit Haken ist ein Training"],"Kliknij dzień, aby zobaczyć szczegóły.":["Tap a day to see the details.","Tippe auf einen Tag, um die Details zu sehen."],"Szczegóły dnia":["Day details","Tagesdetails"],"Brak treningu":["No workout","Kein Training"],"Dodaj trening w tym dniu":["Add a workout on this day","Training an diesem Tag hinzufügen"],"{n} kg tonażu":["{n} kg volume","{n} kg Volumen"],"Edytuj trening":["Edit workout","Training bearbeiten"],"Statystyki z Twoich treningów":["Statistics from your workouts","Statistiken aus deinen Trainings"],"Brak danych. Zapisz pierwszy trening, a tutaj pojawią się statystyki i trendy ćwiczeń.":["No data yet. Save your first workout and statistics and exercise trends will appear here.","Noch keine Daten. Speichere dein erstes Training, dann erscheinen hier Statistiken und Trends."],"Zakres":["Range","Zeitraum"],"30 dni":["30 days","30 Tage"],"90 dni":["90 days","90 Tage"],"Wszystko":["All","Alles"],"Podsumowanie":["Summary","Zusammenfassung"],"średnio na tydzień":["on average per week","im Schnitt pro Woche"],"kg tonażu w {n} {w}":["kg volume in {n} {w}","kg Volumen in {n} {w}"],"km cardio":["km cardio","km Cardio"],"Treningi w tygodniach":["Workouts per week","Trainings pro Woche"],"Liczba treningów w ostatnich 8 tygodniach":["Number of workouts in the last 8 weeks","Anzahl der Trainings in den letzten 8 Wochen"],"Ostatnio {d}: {v} kg tonażu":["Last on {d}: {v} kg volume","Zuletzt am {d}: {v} kg Volumen"]," (poprzednio {v})":[" (previous {v})"," (davor {v})"],"Najcięższa seria: {kg} kg ({d} kg)":["Heaviest set: {kg} kg ({d} kg)","Schwerster Satz: {kg} kg ({d} kg)"],"Od pierwszego zapisu: {p} tonażu":["Since first entry: {p} volume","Seit dem ersten Eintrag: {p} Volumen"],"Rekord: {kg} kg ({d})":["Record: {kg} kg ({d})","Rekord: {kg} kg ({d})"],"Szac. 1RM: ~{v} kg":["Est. 1RM: ~{v} kg","Gesch. 1RM: ~{v} kg"],"Ostatnio {d}: {v} km/h":["Last on {d}: {v} km/h","Zuletzt am {d}: {v} km/h"],"Ostatnio {d}":["Last on {d}","Zuletzt am {d}"],"▲ Progres {p}":["▲ Progress {p}","▲ Fortschritt {p}"],"▼ Regres {p}":["▼ Decline {p}","▼ Rückschritt {p}"],"● Bez zmian":["● No change","● Unverändert"],"Pierwszy zapis":["First entry","Erster Eintrag"],"Tonaż to suma powtórzeń × ciężar ze wszystkich serii. Progres i regres porównują dwa ostatnie treningi danego ćwiczenia (zmiana powyżej 2%). Szac. 1RM liczony wzorem Epleya z serii do 12 powtórzeń.":["Volume is the sum of reps × weight across all sets. Progress and decline compare the last two workouts of an exercise (a change above 2%). Est. 1RM is calculated with the Epley formula from sets of up to 12 reps.","Volumen ist die Summe aus Wiederholungen × Gewicht über alle Sätze. Fortschritt und Rückschritt vergleichen die letzten beiden Trainings einer Übung (Änderung über 2 %). Der geschätzte 1RM wird mit der Epley-Formel aus Sätzen mit bis zu 12 Wiederholungen berechnet."],"Twoja lista do wybierania w treningu":["Your list to choose from in a workout","Deine Auswahlliste für das Training"],"Ukryj opis":["Hide description","Beschreibung ausblenden"],"Pokaż opis":["Show description","Beschreibung anzeigen"],"Nazwa ćwiczenia":["Exercise name","Name der Übung"],"Opis ćwiczenia (np. maszyna, chwyt, ustawienie)":["Exercise description (e.g. machine, grip, setup)","Beschreibung der Übung (z. B. Gerät, Griff, Einstellung)"],"Nazwa urządzenia":["Machine name","Name des Geräts"],"Opis urządzenia (np. ustawienie, nachylenie, tempo)":["Machine description (e.g. setup, incline, pace)","Beschreibung des Geräts (z. B. Einstellung, Steigung, Tempo)"],"Nowe ćwiczenie":["New exercise","Neue Übung"],"Nowe urządzenie":["New machine","Neues Gerät"],"Usunięcie z listy nie kasuje historii. Dawne treningi zostają w treningach i statystykach.":["Removing from the list does not delete history. Past workouts stay in your workouts and statistics.","Das Entfernen aus der Liste löscht den Verlauf nicht. Frühere Trainings bleiben in den Trainings und Statistiken erhalten."],"Ustawienia":["Settings","Einstellungen"],"Wygląd":["Appearance","Darstellung"],"Motyw":["Theme","Design"],"Systemowy":["System","System"],"Jasny":["Light","Hell"],"Ciemny":["Dark","Dunkel"],"Systemowy dopasowuje się do ustawień telefonu.":["System follows your phone settings.","System folgt den Einstellungen deines Telefons."],"Język":["Language","Sprache"],"Aplikacja":["App","App"],"Wersja: {v}":["Version: {v}","Version: {v}"],"lokalna (rozwojowa)":["local (development)","lokal (Entwicklung)"],"Sprawdź aktualizacje":["Check for updates","Nach Updates suchen"],"Dane":["Data","Daten"],"Treningi zapisują się w pamięci tej aplikacji na telefonie. Zrób kopię zapasową przed czyszczeniem danych przeglądarki lub zmianą telefonu.":["Workouts are saved in this app's storage on your phone. Make a backup before clearing browser data or switching phones.","Trainings werden im Speicher dieser App auf deinem Telefon gesichert. Erstelle eine Sicherung, bevor du Browserdaten löschst oder das Telefon wechselst."],"Zapisz kopię zapasową (JSON)":["Save backup (JSON)","Sicherung speichern (JSON)"],"Wczytaj kopię zapasową":["Restore backup","Sicherung laden"],"Pobierz wszystko jako CSV":["Download everything as CSV","Alles als CSV herunterladen"],"Skopiuj kopię jako tekst":["Copy backup as text","Sicherung als Text kopieren"],"Wklej kopię z tekstu":["Paste backup from text","Sicherung aus Text einfügen"],"Sprawdzam…":["Checking…","Prüfe…"],"Nie udało się sprawdzić. Połącz się z internetem i spróbuj ponownie.":["Could not check. Connect to the internet and try again.","Prüfung fehlgeschlagen. Verbinde dich mit dem Internet und versuche es erneut."],"Dostępna nowa wersja: {v}.":["A new version is available: {v}.","Eine neue Version ist verfügbar: {v}."],"Zaktualizuj teraz":["Update now","Jetzt aktualisieren"],"Twoje treningi zostają bez zmian.":["Your workouts stay unchanged.","Deine Trainings bleiben unverändert."],"Masz najnowszą wersję ({v}).":["You have the latest version ({v}).","Du hast die neueste Version ({v})."],"Aktualizuję…":["Updating…","Aktualisiere…"],"Skopiuj do schowka":["Copy to clipboard","In die Zwischenablage kopieren"],"Wklej tutaj zawartość kopii zapasowej (tekst zaczynający się od {\"app\":\"dziennik-treningowy\"…).":["Paste the backup contents here (text starting with {\"app\":\"dziennik-treningowy\"…).","Füge hier den Inhalt der Sicherung ein (Text, der mit {\"app\":\"dziennik-treningowy\"… beginnt)."],"Wklej kopię zapasową":["Paste backup","Sicherung einfügen"],"Wczytaj wklejone dane":["Load pasted data","Eingefügte Daten laden"],"Skopiowano. Wklej do notatki lub e-maila.":["Copied. Paste it into a note or an email.","Kopiert. Füge es in eine Notiz oder E-Mail ein."],"Nie udało się skopiować automatycznie. Zaznacz tekst i skopiuj ręcznie.":["Could not copy automatically. Select the text and copy it manually.","Automatisches Kopieren fehlgeschlagen. Markiere den Text und kopiere ihn manuell."],"Zapisz lub wyślij plik":["Save or send the file","Datei speichern oder senden"],"Wybierz, gdzie zapisać plik (np. Dysk Google, Pliki albo e-mail).":["Choose where to save the file (e.g. Google Drive, Files or email).","Wähle, wo die Datei gespeichert werden soll (z. B. Google Drive, Dateien oder E-Mail)."],"Anulowano.":["Cancelled.","Abgebrochen."],"Zapis pliku nie jest tu dostępny. Skopiuj zawartość i wklej do notatki lub e-maila, a potem zapisz ją jako plik.":["Saving files is not available here. Copy the contents, paste them into a note or an email, then save it as a file.","Das Speichern von Dateien ist hier nicht verfügbar. Kopiere den Inhalt, füge ihn in eine Notiz oder E-Mail ein und speichere ihn dann als Datei."],"Plik zapisany w pobranych. Jeśli go nie widzisz, użyj „Skopiuj kopię jako tekst”.":["File saved to downloads. If you do not see it, use “Copy backup as text”.","Datei in den Downloads gespeichert. Wenn du sie nicht siehst, nutze „Sicherung als Text kopieren“."],"Nie udało się zapisać pliku. Skopiuj zawartość ręcznie.":["Could not save the file. Copy the contents manually.","Datei konnte nicht gespeichert werden. Kopiere den Inhalt manuell."],"Wczytano {n} {w} z kopii.":["Restored {n} {w} from the backup.","{n} {w} aus der Sicherung geladen."],"To nie jest poprawna kopia z tej aplikacji.":["This is not a valid backup from this app.","Das ist keine gültige Sicherung aus dieser App."],"Nie udało się odczytać pliku. Użyj „Wklej kopię z tekstu”.":["Could not read the file. Use “Paste backup from text”.","Datei konnte nicht gelesen werden. Nutze „Sicherung aus Text einfügen“."],"Skopiuj ten tekst i zapisz go w notatce lub wyślij sobie e-mailem. Wczytasz go przyciskiem „Wklej kopię z tekstu”.":["Copy this text and save it in a note or email it to yourself. You can restore it with the “Paste backup from text” button.","Kopiere diesen Text und speichere ihn in einer Notiz oder sende ihn dir per E-Mail. Du kannst ihn mit der Schaltfläche „Sicherung aus Text einfügen“ laden."],"data":["date","Datum"],"typ":["type","Typ"],"nazwa":["name","Name"],"seria":["set","Satz"],"powtórzenia":["reps","Wiederholungen"],"minuty":["minutes","Minuten"],"notatka":["note","Notiz"],"siłownia":["gym","Fitnessstudio"],"cardio":["cardio","Cardio"],"Wróć do treningów":["Back to workouts","Zurück zu den Trainings"],"Niezapisane zmiany":["Unsaved changes","Nicht gespeicherte Änderungen"],"Niezapisane zmiany. Kliknij zielony ptaszek, aby zatwierdzić.":["Unsaved changes. Tap the green check to confirm.","Nicht gespeicherte Änderungen. Tippe auf den grünen Haken, um zu bestätigen."],"Zapisano ✓":["Saved ✓","Gespeichert ✓"],"Zapisywanie…":["Saving…","Speichern…"],"Limit danych jest pełny. Usuń stare treningi.":["Data limit reached. Delete old workouts.","Datenlimit erreicht. Lösche alte Trainings."],"Nie zapisano. Zmień coś, aby spróbować ponownie.":["Not saved. Change something to try again.","Nicht gespeichert. Ändere etwas, um es erneut zu versuchen."],"Zmień datę treningu":["Change workout date","Trainingsdatum ändern"],"Notatka do treningu, np. miałem mało czasu":["Workout note, e.g. I was short on time","Notiz zum Training, z. B. ich hatte wenig Zeit"],"Notatka do treningu":["Workout note","Notiz zum Training"],"Opis: {name}":["Description: {name}","Beschreibung: {name}"],"Zatwierdź opis":["Confirm description","Beschreibung bestätigen"],"Opis urządzenia":["Machine description","Gerätebeschreibung"],"Opis ćwiczenia":["Exercise description","Übungsbeschreibung"],"Brak opisu. Dodasz go w zakładce Ćwiczenia.":["No description. You can add one in the Exercises tab.","Keine Beschreibung. Du kannst sie im Tab „Übungen“ hinzufügen."],"Poprzednio {d}: {v}":["Previous {d}: {v}","Vorher {d}: {v}"],"czas (min)":["time (min)","Zeit (min)"],"Wybierz ćwiczenia z listy. Możesz zaznaczyć kilka naraz i uzupełniać je naprzemiennie.":["Choose exercises from the list. You can select several at once and fill them in alternately.","Wähle Übungen aus der Liste. Du kannst mehrere gleichzeitig auswählen und abwechselnd ausfüllen."],"Wybierz ćwiczenia":["Choose exercises","Übungen auswählen"],"powt.":["reps","Wdh."],"Powtórzenia, seria {n}":["Reps, set {n}","Wiederholungen, Satz {n}"],"Ciężar w kg, seria {n}":["Weight in kg, set {n}","Gewicht in kg, Satz {n}"],"Usuń serię {n}":["Delete set {n}","Satz {n} löschen"],"+ Seria":["+ Set","+ Satz"],"Wstaw z poprzedniego":["Copy from previous","Vom letzten übernehmen"],"Notatka do ćwiczenia, np. bolał bark":["Exercise note, e.g. my shoulder hurt","Notiz zur Übung, z. B. Schulter tat weh"],"Notatka do ćwiczenia":["Exercise note","Notiz zur Übung"],"Usuń cały trening":["Delete the whole workout","Ganzes Training löschen"],"Wybierz datę treningu":["Choose workout date","Trainingsdatum wählen"],"Data treningu":["Workout date","Trainingsdatum"],", jest już trening":[", already has a workout",", hat bereits ein Training"],"Zielone dni mają już zapisany trening.":["Green days already have a workout saved.","Grüne Tage haben bereits ein gespeichertes Training."],"w treningu":["in workout","im Training"],"Dodaj cardio":["Add cardio","Cardio hinzufügen"],"Dodaj ćwiczenia":["Add exercises","Übungen hinzufügen"],"Dodaj do treningu":["Add to workout","Zum Training hinzufügen"],"Dodaj do treningu ({n})":["Add to workout ({n})","Zum Training hinzufügen ({n})"],"Nie można teraz połączyć się z zapisem. Widoczne dane mogą być nieaktualne.":["Cannot connect to storage right now. The data shown may be out of date.","Speicher ist gerade nicht erreichbar. Die angezeigten Daten sind möglicherweise veraltet."],"Zapis w koncie jest niedostępny ({code}). Dane zostają tylko w tej karcie.":["Account storage is unavailable ({code}). Data stays only in this tab.","Der Kontospeicher ist nicht verfügbar ({code}). Die Daten bleiben nur in diesem Tab."],"błąd":["error","Fehler"],"Kategorie":["Categories","Kategorien"],"Kategoria":["Category","Kategorie"],"Bez kategorii":["Uncategorized","Ohne Kategorie"],"Nowa kategoria":["New category","Neue Kategorie"],"Nazwa kategorii":["Category name","Name der Kategorie"],"Kategorie są opcjonalne. Pomagają pogrupować ćwiczenia, np. według partii mięśni. Usunięcie kategorii nie usuwa ćwiczeń, trafią do „Bez kategorii”.":["Categories are optional. They help group exercises, e.g. by muscle group. Deleting a category does not delete its exercises; they move to “Uncategorized”.","Kategorien sind optional. Sie helfen, Übungen zu gruppieren, z. B. nach Muskelgruppen. Das Löschen einer Kategorie löscht die Übungen nicht, sie wandern nach „Ohne Kategorie“."],"czas treningu (min)":["workout duration (min)","Trainingsdauer (min)"],"Czas treningu":["Workout duration","Trainingsdauer"],"Czas treningu: {v}":["Duration: {v}","Dauer: {v}"],"Średnio {a} · najdłuższy {m}":["Average {a} · longest {m}","Durchschnitt {a} · längstes {m}"],"Czas trwania ostatnich treningów w minutach":["Duration of recent workouts in minutes","Dauer der letzten Trainings in Minuten"],"Brak zapisanego czasu treningów. Dodasz go w edytorze treningu.":["No workout duration recorded yet. You can add it in the workout editor.","Noch keine Trainingsdauer erfasst. Du kannst sie im Trainingseditor eintragen."],"kategoria":["category","Kategorie"],"godziny":["hours","Stunden"],"Importuj trasę z GPX":["Import route from GPX","Route aus GPX importieren"],"Dodaj trasę z GPX":["Add route from GPX","Route aus GPX hinzufügen"],"Usuń trasę":["Remove route","Route entfernen"],"Przebieg trasy":["Route map","Streckenverlauf"],"Bieg":["Run","Lauf"],"tempo {p} min/km":["pace {p} min/km","Tempo {p} min/km"],"przewyższenie {n} m":["elevation gain {n} m","Anstieg {n} m"],"Najlepsze tempo: {p} min/km ({d})":["Best pace: {p} min/km ({d})","Bestes Tempo: {p} min/km ({d})"],"Wczytano trasę: {km} km, {min} min.":["Route loaded: {km} km, {min} min.","Route geladen: {km} km, {min} Min."],"Wczytano trasę: {km} km.":["Route loaded: {km} km.","Route geladen: {km} km."],"Nie udało się wczytać trasy. Wybierz plik GPX z zapisaną trasą.":["Could not load the route. Choose a GPX file with a recorded track.","Route konnte nicht geladen werden. Wähle eine GPX-Datei mit aufgezeichneter Strecke."],"Kategorie i gotowa lista":["Categories and ready-made list","Kategorien und fertige Liste"],"Kategorie ćwiczeń":["Exercise categories","Übungskategorien"],"Kategorie cardio":["Cardio categories","Cardio-Kategorien"],"Dodaj gotową listę ćwiczeń":["Add the ready-made exercise list","Fertige Übungsliste hinzufügen"],"Dodaje brakujące ćwiczenia i cardio pogrupowane w kategorie. Twoje własne pozycje i historia zostają bez zmian.":["Adds the missing exercises and cardio items, grouped into categories. Your own items and history stay untouched.","Fügt fehlende Übungen und Cardio-Einträge in Kategorien hinzu. Eigene Einträge und Verlauf bleiben unverändert."],"Dodano z gotowej listy: {n} ćwiczeń, {m} pozycji cardio.":["Added from the ready-made list: {n} exercises, {m} cardio items.","Aus der fertigen Liste hinzugefügt: {n} Übungen, {m} Cardio-Einträge."],"Wszystko z gotowej listy już masz.":["You already have everything from the ready-made list.","Du hast bereits alles aus der fertigen Liste."],"Szukaj…":["Search…","Suchen…"],"Nic nie znaleziono.":["Nothing found.","Nichts gefunden."],"Przyciski":["Buttons","Schaltflächen"],"Tekst":["Text","Text"],"Ikony":["Icons","Symbole"],"Ikony zastępują część opisów na przyciskach. Dla czytników ekranu opisy zostają.":["Icons replace some of the labels on buttons. Screen readers still get the labels.","Symbole ersetzen einen Teil der Beschriftungen. Screenreader erhalten die Beschriftungen weiterhin."]};
 function detectLang(){
   try{var v=localStorage.getItem(LANG_KEY);if(LANGS.indexOf(v)>-1)return v;}catch(e){}
   var n=String((navigator.languages&&navigator.languages[0])||navigator.language||'en').slice(0,2).toLowerCase();
@@ -289,25 +317,103 @@ function applyTheme(t){
 }
 function sameList(a,b){return a.length===b.length&&a.every(function(x,i){return x===b[i];});}
 function metaIsDefault(){
-  var m=S.meta;if(Object.keys(S.workouts).length||(m.categories||[]).length)return false;
+  var m=S.meta;if(Object.keys(S.workouts).length)return false;
   if(m.exercises.some(function(e){return e.desc;})||Object.keys(m.cardioDesc||{}).length)return false;
-  return LANGS.some(function(l){
-    var de=defEx(l),dc=defCardio(l);
-    return sameList(m.exercises.map(function(e){return e.id+'|'+e.name;}),de.map(function(e){return e.id+'|'+e.name;}))&&sameList(m.cardio,dc);
+  var sg=metaSig(m);
+  return LANGS.some(function(l){return metaSig(libMeta(l))===sg;});
+}
+
+var BI={
+plus:'<path d="M12 5v14M5 12h14"/>',play:'<path d="M7 4l13 8-13 8z"/>',
+trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>',
+x:'<path d="M6 6l12 12M18 6L6 18"/>',back:'<path d="M15 5l-7 7 7 7"/>',check:'<path d="M5 12l5 5 9-10"/>',
+eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+eyeoff:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><path d="M3 3l18 18"/>',
+copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
+down:'<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',up:'<path d="M12 16V5M7 9l5-5 5 5M5 20h14"/>',
+refresh:'<path d="M20 11a8 8 0 0 0-14-4L4 9M4 4v5h5M4 13a8 8 0 0 0 14 4l2-2M20 20v-5h-5"/>',
+route:'<circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h6a3 3 0 0 0 0-6h-4a3 3 0 0 1 0-6h6"/>',
+dumb:'<path d="M6 8v8M3 10v4M18 8v8M21 10v4M6 12h12"/>',
+heart:'<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 5.5-7 10-7 10z"/>',
+cal:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+dumbplus:'<path d="M3 9v6M1 11v2M13 9v6M15 11v2M3 12h10M19 4v7M15.5 7.5h7"/>',heartplus:'<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 5.5-7 10-7 10z"/><path d="M19 2v6M16 5h6"/>',
+edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>'
+};
+var ICMAP={
+'new':['plus','o'],'cal-new':['plus','o'],
+'open':[function(b){return b.classList.contains('btn')?'edit':null;},'o'],
+'open-sheet':['dumbplus','o','Dodaj ćwiczenia'],'open-sheet-cardio':['heartplus','o','Dodaj cardio'],'add-set':['plus','o'],
+'close':[function(b){return b.classList.contains('primary')?'check':'back';},'o'],'close-settings':['back','o'],
+'close-sheet':['x','o'],'cal-close':['x','o'],
+'del-w':['trash','o'],'del-cardio':['trash','o'],'del-cardiolist':['trash','o'],'del-ex':['trash','o'],'del-exlist':['trash','o'],'del-cat':['trash','o'],'del-ccat':['trash','o'],'del-route':['trash','o'],
+'toggle-desc':[function(b){return b.getAttribute('aria-expanded')==='true'?'eyeoff':'eye';},'o'],
+'toggle-listdesc':[function(b){return b.getAttribute('aria-expanded')==='true'?'eyeoff':'eye';},'o'],
+'copy-prev':['copy','o'],
+'add-cardiolist':['plus','o'],'add-cat':['plus','o'],'add-ccat':['plus','o'],'add-exlist':['plus','o'],'new-ex':['plus','o'],'add-lib':['plus','b'],
+'gpx-new':['route','b'],'gpx-add':['route','o'],
+'check-update':['refresh','b'],'apply-update':['down','b'],
+'export':['down','b'],'export-json':['down','b'],'import-json':['up','b'],
+'copy-text':['copy','b'],'copy-backup':['copy','b'],'paste-backup':['up','b'],'paste-import':['up','b'],
+'dp-today':['cal','o'],'cal-today':['cal','o'],'add-picked':['check','b']
+};
+function applyIcons(root){
+  if(UI!=='icons'||!root)return;
+  Array.prototype.forEach.call(root.querySelectorAll('button[data-act]'),function(b){
+    if(b.dataset.ic||b.dataset.armed)return;
+    var m=ICMAP[b.dataset.act];if(!m)return;
+    var nm=typeof m[0]==='function'?m[0](b):m[0];if(!nm)return;
+    var txt=m[2]?t(m[2]):b.textContent.replace(/^[‹+]\s*/,'').trim();
+    var svg='<svg class="bi" viewBox="0 0 24 24" aria-hidden="true">'+BI[nm]+'</svg>';
+    b.dataset.ic='1';
+    if(m[1]==='o'){if(!b.getAttribute('aria-label'))b.setAttribute('aria-label',txt);b.title=txt;b.classList.add('ico-only');b.innerHTML=svg;}
+    else b.innerHTML=svg+'<span>'+esc(txt)+'</span>';
   });
 }
+try{new MutationObserver(function(){applyIcons(document.body);}).observe(document.body,{childList:true,subtree:true});}catch(e){}
 function setLang(l){
   if(LANGS.indexOf(l)<0||l===LANG)return;
   var swap=metaIsDefault();
   try{localStorage.setItem(LANG_KEY,l);}catch(e){}
   LANG=l;
   try{document.documentElement.lang=LANG;document.title=t('Dziennik treningowy');}catch(e){}
-  if(swap){S.meta.exercises=defEx();S.meta.cardio=defCardio();Store.persistLocal();}
+  if(swap){S.meta=libMeta();Store.persistLocal();}
 }
 function setTheme(t){try{if(t==='auto')localStorage.removeItem(THEME_KEY);else localStorage.setItem(THEME_KEY,t);}catch(e){}applyTheme(t);}
-var DEF={ex:[['biceps','Biceps'],['kaptury','Kaptury'],['klatka-triceps','Klatka i triceps'],['rozpietki','Rozpiętki'],['sciaganie','Ściąganie do klatki'],['grzbiet','Grzbiet']],cardio:['Rowerek stacjonarny','Bieżnia']};
-function defEx(l){l=l||LANG;return DEF.ex.map(function(x){return {id:x[0],name:tl(x[1],l)};});}
-function defCardio(l){l=l||LANG;return DEF.cardio.map(function(x){return tl(x,l);});}
+var LIB={"c":[["lib-klatka","Klatka piersiowa","Chest","Brust"],["lib-plecy","Plecy","Back","Rücken"],["lib-barki","Barki","Shoulders","Schultern"],["lib-biceps","Biceps","Biceps","Bizeps"],["lib-triceps","Triceps","Triceps","Trizeps"],["lib-nogi","Nogi i pośladki","Legs & glutes","Beine & Gesäß"],["lib-brzuch","Brzuch","Abs","Bauch"],["lib-cale","Całe ciało","Full body","Ganzkörper"]],"e":[["lib-wyciskanie-sztangi-na-lawce-plaskiej","lib-klatka","Wyciskanie sztangi na ławce płaskiej","Barbell bench press","Bankdrücken mit Langhantel"],["lib-wyciskanie-sztangi-na-lawce-skosnej","lib-klatka","Wyciskanie sztangi na ławce skośnej","Incline barbell bench press","Schrägbankdrücken mit Langhantel"],["lib-wyciskanie-hantli-na-lawce-plaskiej","lib-klatka","Wyciskanie hantli na ławce płaskiej","Dumbbell bench press","Bankdrücken mit Kurzhanteln"],["lib-wyciskanie-hantli-na-lawce-skosnej","lib-klatka","Wyciskanie hantli na ławce skośnej","Incline dumbbell press","Schrägbankdrücken mit Kurzhanteln"],["lib-rozpietki-z-hantlami","lib-klatka","Rozpiętki z hantlami","Dumbbell flyes","Fliegende mit Kurzhanteln"],["lib-rozpietki-na-maszynie-butterfly","lib-klatka","Rozpiętki na maszynie (butterfly)","Pec deck (machine fly)","Butterfly-Maschine"],["lib-rozpietki-na-wyciagach-bramka","lib-klatka","Rozpiętki na wyciągach (bramka)","Cable crossover","Kabelzug-Crossover"],["lib-wyciskanie-na-maszynie","lib-klatka","Wyciskanie na maszynie","Chest press machine","Brustpresse"],["lib-pompki","lib-klatka","Pompki","Push-ups","Liegestütze"],["lib-podciaganie-na-drazku","lib-plecy","Podciąganie na drążku","Pull-ups","Klimmzüge"],["lib-sciaganie-drazka-do-klatki","lib-plecy","Ściąganie drążka do klatki","Lat pulldown","Latzug"],["lib-wioslowanie-sztanga","lib-plecy","Wiosłowanie sztangą","Barbell row","Langhantelrudern"],["lib-wioslowanie-hantla","lib-plecy","Wiosłowanie hantlą","One-arm dumbbell row","Einarmiges Kurzhantelrudern"],["lib-wioslowanie-na-wyciagu-siedzac","lib-plecy","Wiosłowanie na wyciągu siedząc","Seated cable row","Rudern am Kabelzug sitzend"],["lib-wioslowanie-na-maszynie","lib-plecy","Wiosłowanie na maszynie","Machine row","Rudermaschine"],["lib-martwy-ciag","lib-plecy","Martwy ciąg","Deadlift","Kreuzheben"],["lib-prostowanie-grzbietu-hiperekstensja","lib-plecy","Prostowanie grzbietu (hiperekstensja)","Back extension","Rückenstrecker"],["lib-sciaganie-wyciagu-prostymi-rekami","lib-plecy","Ściąganie wyciągu prostymi rękami","Straight-arm pulldown","Straight-Arm-Pulldown"],["lib-wyciskanie-zolnierskie-ohp","lib-barki","Wyciskanie żołnierskie (OHP)","Overhead press","Schulterdrücken mit Langhantel"],["lib-wyciskanie-hantli-siedzac","lib-barki","Wyciskanie hantli siedząc","Seated dumbbell shoulder press","Schulterdrücken mit Kurzhanteln"],["lib-wznosy-bokiem","lib-barki","Wznosy bokiem","Lateral raises","Seitheben"],["lib-wznosy-w-przod","lib-barki","Wznosy w przód","Front raises","Frontheben"],["lib-odwrotne-rozpietki","lib-barki","Odwrotne rozpiętki","Rear delt flyes","Reverse Flys"],["lib-face-pull","lib-barki","Face pull","Face pull","Face Pulls"],["lib-szrugsy-kaptury","lib-barki","Szrugsy (kaptury)","Shrugs","Schulterzucken"],["lib-uginanie-ramion-ze-sztanga","lib-biceps","Uginanie ramion ze sztangą","Barbell curl","Langhantel-Curls"],["lib-uginanie-ramion-z-hantlami","lib-biceps","Uginanie ramion z hantlami","Dumbbell curl","Kurzhantel-Curls"],["lib-uginanie-mlotkowe","lib-biceps","Uginanie młotkowe","Hammer curl","Hammer-Curls"],["lib-modlitewnik-lawka-scotta","lib-biceps","Modlitewnik (ławka Scotta)","Preacher curl","Scott-Curls"],["lib-uginanie-ramion-na-wyciagu","lib-biceps","Uginanie ramion na wyciągu","Cable curl","Curls am Kabelzug"],["lib-wyciskanie-francuskie","lib-triceps","Wyciskanie francuskie","Skull crushers","Stirndrücken"],["lib-prostowanie-ramion-na-wyciagu","lib-triceps","Prostowanie ramion na wyciągu","Triceps pushdown","Trizepsdrücken am Kabel"],["lib-prostowanie-ramion-znad-glowy","lib-triceps","Prostowanie ramion znad głowy","Overhead triceps extension","Trizepsstrecken über Kopf"],["lib-dipy-na-poreczach","lib-triceps","Dipy na poręczach","Dips","Dips"],["lib-wyciskanie-waskim-chwytem","lib-triceps","Wyciskanie wąskim chwytem","Close-grip bench press","Enges Bankdrücken"],["lib-przysiad-ze-sztanga","lib-nogi","Przysiad ze sztangą","Barbell squat","Kniebeuge"],["lib-przysiad-przedni","lib-nogi","Przysiad przedni","Front squat","Frontkniebeuge"],["lib-wypychanie-na-suwnicy","lib-nogi","Wypychanie na suwnicy","Leg press","Beinpresse"],["lib-wykroki","lib-nogi","Wykroki","Lunges","Ausfallschritte"],["lib-przysiad-bulgarski","lib-nogi","Przysiad bułgarski","Bulgarian split squat","Bulgarian Split Squat"],["lib-prostowanie-nog-na-maszynie","lib-nogi","Prostowanie nóg na maszynie","Leg extension","Beinstrecker"],["lib-uginanie-nog-lezac","lib-nogi","Uginanie nóg leżąc","Lying leg curl","Beinbeuger liegend"],["lib-martwy-ciag-na-prostych-nogach","lib-nogi","Martwy ciąg na prostych nogach","Romanian deadlift","Rumänisches Kreuzheben"],["lib-hip-thrust","lib-nogi","Hip thrust","Hip thrust","Hip Thrust"],["lib-wspiecia-na-palce","lib-nogi","Wspięcia na palce","Calf raises","Wadenheben"],["lib-spiecia-brzucha","lib-brzuch","Spięcia brzucha","Crunches","Crunches"],["lib-unoszenie-nog-w-zwisie","lib-brzuch","Unoszenie nóg w zwisie","Hanging leg raises","Beinheben im Hang"],["lib-plank-deska","lib-brzuch","Plank (deska)","Plank","Unterarmstütz (Plank)"],["lib-spiecia-na-wyciagu-allahy","lib-brzuch","Spięcia na wyciągu (allahy)","Cable crunch","Kabel-Crunch"],["lib-russian-twist","lib-brzuch","Russian twist","Russian twist","Russian Twist"],["lib-kettlebell-swing","lib-cale","Kettlebell swing","Kettlebell swing","Kettlebell Swing"],["lib-burpees","lib-cale","Burpees","Burpees","Burpees"],["lib-spacer-farmera","lib-cale","Spacer farmera","Farmer's walk","Farmer's Walk"]],"cc":[["lib-maszyny","Maszyny","Machines","Geräte"],["lib-outdoor","Na zewnątrz","Outdoor","Draußen"],["lib-inne","Inne","Other","Sonstiges"]],"k":[["lib-maszyny","Bieżnia","Treadmill","Laufband"],["lib-maszyny","Rowerek stacjonarny","Exercise bike","Heimtrainer"],["lib-maszyny","Orbitrek","Elliptical trainer","Crosstrainer"],["lib-maszyny","Wioślarz","Rowing machine","Rudergerät"],["lib-maszyny","Stepper","Stair climber","Stepper"],["lib-outdoor","Bieg","Run","Lauf"],["lib-outdoor","Spacer","Walk","Spaziergang"],["lib-outdoor","Nordic walking","Nordic walking","Nordic Walking"],["lib-outdoor","Rower","Cycling","Radfahren"],["lib-outdoor","Pływanie","Swimming","Schwimmen"],["lib-inne","Skakanka","Jump rope","Seilspringen"],["lib-inne","Interwały HIIT","HIIT intervals","HIIT-Intervalle"]]};
+function libMeta(l){
+  l=l||LANG;var n={pl:0,en:1,de:2}[l]||0,cardio=[],cmap={};
+  LIB.k.forEach(function(k){var nm=k[1+n];cardio.push(nm);cmap[nm]=k[0];});
+  return {
+    exercises:LIB.e.map(function(e){return {id:e[0],name:e[2+n],cat:e[1]};}),
+    cardio:cardio,cardioDesc:{},
+    categories:LIB.c.map(function(c){return {id:c[0],name:c[1+n]};}),
+    cardioCats:LIB.cc.map(function(c){return {id:c[0],name:c[1+n]};}),
+    cardioCat:cmap
+  };
+}
+function metaSig(m){
+  var cc=m.cardioCat||{};
+  return JSON.stringify([(m.categories||[]).map(function(c){return c.id+'|'+c.name;}),m.exercises.map(function(e){return e.id+'|'+e.name+'|'+(e.cat||'');}),(m.cardioCats||[]).map(function(c){return c.id+'|'+c.name;}),m.cardio.map(function(c){return c+'|'+(cc[c]||'');})]);
+}
+function fold(x){return String(x).replace(/ł/g,'l').replace(/Ł/g,'L').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();}
+function addLibrary(){
+  var L=libMeta(LANG),M=S.meta,nE=0,nK=0,low=function(x){return String(x).toLowerCase();};
+  M.categories=M.categories||[];M.cardioCats=M.cardioCats||[];M.cardioCat=M.cardioCat||{};
+  var mapCat=function(arr,c){var f=arr.filter(function(x){return x.id===c.id||low(x.name)===low(c.name);})[0];if(!f){f={id:c.id,name:c.name};arr.push(f);}return f.id;};
+  var cm={},km={};
+  L.categories.forEach(function(c){cm[c.id]=mapCat(M.categories,c);});
+  L.cardioCats.forEach(function(c){km[c.id]=mapCat(M.cardioCats,c);});
+  L.exercises.forEach(function(e){
+    if(M.exercises.some(function(x){return x.id===e.id||low(x.name)===low(e.name);}))return;
+    M.exercises.push({id:e.id,name:e.name,cat:cm[e.cat]});nE++;
+  });
+  L.cardio.forEach(function(nm){
+    if(M.cardio.some(function(x){return low(x)===low(nm);}))return;
+    M.cardio.push(nm);M.cardioCat[nm]=km[L.cardioCat[nm]];nK++;
+  });
+  S.libMsg=(nE||nK)?t('Dodano z gotowej listy: {n} ćwiczeń, {m} pozycji cardio.',{n:nE,m:nK}):t('Wszystko z gotowej listy już masz.');
+  if(nE||nK)Store.saveMeta().catch(function(){});
+}
 
 /* ---------- helpers ---------- */
 var $=function(s,el){return (el||document).querySelector(s);};
@@ -339,10 +445,10 @@ var clone=function(o){return JSON.parse(JSON.stringify(o));};
 
 /* ---------- state ---------- */
 var S={
-  workouts:{}, meta:{exercises:defEx(),cardio:defCardio(),cardioDesc:{},categories:[]},
+  workouts:{}, meta:libMeta(),
   ready:false, synced:false, tab:'log', editing:null, sheet:null, range:'all', open:{}, dirty:false, note:'', mode:'local'
 };
-S.descOpen={};S.descOpenList={};S.descDraft={};S.descSaved={};
+S.catOpen={};S.libMsg='';S.descOpen={};S.descOpenList={};S.descDraft={};S.descSaved={};
 (function(){var n=new Date();S.cal={y:n.getFullYear(),m:n.getMonth(),sel:null};})();
 var view=$('#view'),navEl=$('#nav'),sheetRoot=$('#sheet-root');
 
@@ -414,8 +520,8 @@ var fmtDur=function(m){m=Math.round(m);return m<60?m+' min':Math.floor(m/60)+' h
 function catName(id){var c=((S.meta&&S.meta.categories)||[]).filter(function(x){return x.id===id;})[0];return c?c.name:'';}
 function exCat(id){var e=S.meta.exercises.filter(function(x){return x.id===id;})[0];return e&&e.cat?catName(e.cat):'';}
 /* grupy ćwiczeń wg kategorii; bez kategorii zwraca jedną grupę bez nagłówka */
-function groupByCat(list,keepEmpty){
-  var cats=S.meta.categories||[];
+function groupByCat(list,keepEmpty,cs){
+  var cats=cs||S.meta.categories||[];
   if(!cats.length)return [{cat:null,items:list,flat:true}];
   var out=cats.map(function(c){return {cat:c,items:list.filter(function(e){return e.cat===c.id;})};});
   var rest=list.filter(function(e){return !e.cat||!cats.some(function(c){return c.id===e.cat;});});
@@ -423,13 +529,16 @@ function groupByCat(list,keepEmpty){
   return keepEmpty?out:out.filter(function(g){return g.items.length;});
 }
 function normMeta(m){
-  var ex=Array.isArray(m.exercises)?m.exercises.filter(function(x){return x&&x.id&&x.name;}):defEx();
-  var ca=Array.isArray(m.cardio)?m.cardio.filter(Boolean):defCardio();
+  if(!m||!Array.isArray(m.exercises))return libMeta();
+  var ex=m.exercises.filter(function(x){return x&&x.id&&x.name;});
+  var ca=Array.isArray(m.cardio)?m.cardio.filter(Boolean):[];
   var cd={};
   if(m.cardioDesc&&typeof m.cardioDesc==='object'){Object.keys(m.cardioDesc).forEach(function(k){if(typeof m.cardioDesc[k]==='string'&&m.cardioDesc[k])cd[k]=m.cardioDesc[k];});}
-  var cats=(Array.isArray(m.categories)?m.categories:[]).filter(function(x){return x&&x.id&&x.name;}).map(function(x){return {id:String(x.id),name:String(x.name)};});
+  var fc=function(a){return (Array.isArray(a)?a:[]).filter(function(x){return x&&x.id&&x.name;}).map(function(x){return {id:String(x.id),name:String(x.name)};});};
+  var cats=fc(m.categories),ccats=fc(m.cardioCats),cc={};
   ex=ex.map(function(x){if(x.cat&&!cats.some(function(c){return c.id===x.cat;})){x=Object.assign({},x);delete x.cat;}return x;});
-  return {exercises:ex,cardio:ca,cardioDesc:cd,categories:cats};
+  if(m.cardioCat&&typeof m.cardioCat==='object'){Object.keys(m.cardioCat).forEach(function(k){var v=m.cardioCat[k];if(ca.indexOf(k)>-1&&ccats.some(function(c){return c.id===v;}))cc[k]=v;});}
+  return {exercises:ex,cardio:ca,cardioDesc:cd,categories:cats,cardioCats:ccats,cardioCat:cc};
 }
 
 /* ---------- data helpers ---------- */
@@ -496,6 +605,90 @@ function prevFor(exId,w){
   return h.length?h[h.length-1]:null;
 }
 function setsText(sets){return sets.map(function(s){return s.r+'×'+dispNum(s.kg);}).join(' · ')+' kg';}
+var paceOf=function(c){return c&&c.km>0&&c.min>0?c.min/c.km:null;};
+var fmtPace=function(p){var sec=Math.round(p*60);return Math.floor(sec/60)+':'+pad(sec%60);};
+function routeSvg(route,label){
+  if(!route||route.length<2)return '';
+  var la=0,i;for(i=0;i<route.length;i++)la+=route[i][0];la/=route.length;
+  var k=Math.cos(la*Math.PI/180),pts=route.map(function(q){return [q[1]*k,-q[0]];});
+  var x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+  pts.forEach(function(q){if(q[0]<x0)x0=q[0];if(q[0]>x1)x1=q[0];if(q[1]<y0)y0=q[1];if(q[1]>y1)y1=q[1];});
+  var w=Math.max(x1-x0,1e-6),h=Math.max(y1-y0,1e-6),W=300,pad_=12,sc=Math.min((W-2*pad_)/w,(220-2*pad_)/h);
+  var cw=w*sc+2*pad_,ch=Math.max(70,h*sc+2*pad_),ox=(W-w*sc)/2-x0*sc,oy=(ch-h*sc)/2-y0*sc;
+  var xy=pts.map(function(q){return [q[0]*sc+ox,q[1]*sc+oy];});
+  var path=xy.map(function(q){return q[0].toFixed(1)+','+q[1].toFixed(1);}).join(' ');
+  var a=xy[0],b=xy[xy.length-1];
+  return '<svg viewBox="0 0 '+W+' '+ch.toFixed(0)+'" role="img" aria-label="'+esc(label||t('Przebieg trasy'))+'"><polyline class="route-ln" points="'+path+'"/><circle class="route-s" cx="'+a[0].toFixed(1)+'" cy="'+a[1].toFixed(1)+'" r="5"/><circle class="route-e" cx="'+b[0].toFixed(1)+'" cy="'+b[1].toFixed(1)+'" r="5"/></svg>';
+}
+function parseGpx(text){
+  var doc=new DOMParser().parseFromString(text,'application/xml');
+  if(doc.getElementsByTagName('parsererror').length)return null;
+  var nodes=[].slice.call(doc.getElementsByTagName('trkpt'));
+  if(nodes.length<2)nodes=[].slice.call(doc.getElementsByTagName('rtept'));
+  var P=[];
+  nodes.forEach(function(e){
+    var la=parseFloat(e.getAttribute('lat')),lo=parseFloat(e.getAttribute('lon'));
+    if(!isFinite(la)||!isFinite(lo))return;
+    var el=e.getElementsByTagName('ele')[0],tm=e.getElementsByTagName('time')[0];
+    P.push({la:la,lo:lo,ele:el?parseFloat(el.textContent):NaN,tm:tm?Date.parse(tm.textContent):NaN});
+  });
+  if(P.length<2)return null;
+  var R=6371000,rad=Math.PI/180,dist=0,j;
+  for(j=1;j<P.length;j++){
+    var dl=(P[j].la-P[j-1].la)*rad,dn=(P[j].lo-P[j-1].lo)*rad,aa=Math.sin(dl/2)*Math.sin(dl/2)+Math.cos(P[j-1].la*rad)*Math.cos(P[j].la*rad)*Math.sin(dn/2)*Math.sin(dn/2);
+    dist+=2*R*Math.asin(Math.min(1,Math.sqrt(aa)));
+  }
+  var km=Math.round(dist/10)/100;
+  var times=P.filter(function(q){return isFinite(q.tm);}),minutes=null,start=null;
+  if(times.length>1){var span=(times[times.length-1].tm-times[0].tm)/60000;if(span>0)minutes=Math.round(span*60)/60;}
+  if(times.length)start=new Date(times[0].tm);
+  var el=P.filter(function(q){return isFinite(q.ele);}).map(function(q){return q.ele;}),gain=0;
+  if(el.length>4){
+    var sm=el.map(function(v,i){var a0=Math.max(0,i-2),a1=Math.min(el.length,i+3),sum=0;for(var z=a0;z<a1;z++)sum+=el[z];return sum/(a1-a0);});
+    var ref=sm[0];
+    sm.forEach(function(v){if(v-ref>=3){gain+=v-ref;ref=v;}else if(ref-v>=3)ref=v;});
+  }
+  /* uproszczenie trasy (Douglas-Peucker na rzucie płaskim) */
+  var k0=Math.cos(P[0].la*rad),XY=P.map(function(q){return [q.lo*rad*R*k0,q.la*rad*R];});
+  var eps=4,keep;
+  do{
+    keep=new Uint8Array(P.length);keep[0]=1;keep[P.length-1]=1;
+    var st=[[0,P.length-1]];
+    while(st.length){
+      var seg=st.pop(),s0=seg[0],s1=seg[1],md=0,mi=-1,ax=XY[s0][0],ay=XY[s0][1],bx=XY[s1][0],by=XY[s1][1],dx=bx-ax,dy=by-ay,L=Math.sqrt(dx*dx+dy*dy);
+      for(var q=s0+1;q<s1;q++){
+        var dd=L?Math.abs(dy*XY[q][0]-dx*XY[q][1]+bx*ay-by*ax)/L:Math.hypot(XY[q][0]-ax,XY[q][1]-ay);
+        if(dd>md){md=dd;mi=q;}
+      }
+      if(mi>-1&&md>eps){keep[mi]=1;st.push([s0,mi],[mi,s1]);}
+    }
+    var cnt=0;for(var c0=0;c0<keep.length;c0++)cnt+=keep[c0];
+    eps*=1.6;
+  }while(cnt>220);
+  var route=[];P.forEach(function(q,i){if(keep[i])route.push([Math.round(q.la*1e5)/1e5,Math.round(q.lo*1e5)/1e5]);});
+  var nm=doc.getElementsByTagName('name')[0];
+  return {km:km,min:minutes,gain:Math.round(gain),route:route,start:start,name:nm?nm.textContent.trim():''};
+}
+function gpxPick(target){S.gpxTarget=target;var fi=$('#gpx-file');if(fi){fi.value='';fi.click();}}
+async function gpxLoad(file){
+  var g=null;
+  try{g=parseGpx(await file.text());}catch(e){g=null;}
+  if(!g||!S.editing){setSave(t('Nie udało się wczytać trasy. Wybierz plik GPX z zapisaną trasą.'));return;}
+  var w=S.editing,i=S.gpxTarget;
+  if(i>=0&&w.cardio[i]){
+    var c=w.cardio[i];c.route=g.route;c.gain=g.gain||null;
+    if(c.km==null)c.km=g.km;if(c.min==null)c.min=g.min;
+  }else{
+    var empty=!w.entries.length&&!w.cardio.length&&!(w.note||'').trim();
+    var nm=t('Bieg');
+    if(S.meta.cardio.indexOf(nm)<0){S.meta.cardio.push(nm);Store.saveMeta().catch(function(){});}
+    w.cardio.push({m:nm,km:g.km,min:g.min,route:g.route,gain:g.gain||null});
+    if(empty&&g.start)w.date=iso(g.start);
+    if(empty&&!w.dur&&g.min)w.dur=Math.max(1,Math.round(g.min));
+  }
+  S.sheet=null;touch();render({keep:true});
+  setSave(g.min!=null?t('Wczytano trasę: {km} km, {min} min.',{km:dispNum(g.km),min:fmtMin(g.min)}):t('Wczytano trasę: {km} km.',{km:dispNum(g.km)}));
+}
 function speedOf(c){return c.km>0&&c.min>0?c.km/(c.min/60):null;}
 
 /* ---------- views ---------- */
@@ -591,7 +784,7 @@ function dayDetail(d){
     if(w.note)out+='<p class="wnote">'+esc(w.note)+'</p>';
     (w.cardio||[]).forEach(function(c){
       var sp=speedOf(c);
-      out+='<div class="dex"><b>'+esc(c.m)+'</b><span class="muted">'+(c.km!=null?dispNum(c.km)+' km':'')+(c.min!=null?' \u00B7 '+fmtMin(c.min)+' min':'')+(sp?' \u00B7 '+fmt(sp)+' km/h':'')+'</span></div>';
+      out+='<div class="dex"><b>'+esc(c.m)+'</b><span class="muted">'+(c.km!=null?dispNum(c.km)+' km':'')+(c.min!=null?' \u00B7 '+fmtMin(c.min)+' min':'')+(sp?' \u00B7 '+fmt(sp)+' km/h':'')+'</span></div>'+(c.route?'<div class="routebox sm">'+routeSvg(c.route)+'<div class="meta">'+esc([paceOf(c)?t('tempo {p} min/km',{p:fmtPace(paceOf(c))}):'',c.gain?t('przewyższenie {n} m',{n:c.gain}):''].filter(Boolean).join(' · '))+'</div></div>':'');
     });
     (w.entries||[]).forEach(function(en){
       var v=validSets(en.sets),ton=0;v.forEach(function(x){ton+=x.r*x.kg;});
@@ -674,7 +867,7 @@ function statsHTML(){
   }).filter(Boolean).sort(function(a,b){
     return a.last.date<b.last.date?1:a.last.date>b.last.date?-1:exName(a.id).localeCompare(exName(b.id),LOC[LANG]);
   });
-  out+='<section class="sec"><h2>'+esc(t('Ćwiczenia'))+'</h2>';
+  if(rows.length)out+='<section class="sec"><h2>'+esc(t('Ćwiczenia'))+'</h2>';
   var gcats=S.meta.categories||[];
   var catOfEx=function(id){var e=S.meta.exercises.filter(function(x){return x.id===id;})[0];return e&&e.cat&&gcats.some(function(c){return c.id===e.cat;})?e.cat:'';};
   var groups=gcats.map(function(c){return {name:c.name,rows:rows.filter(function(r){return catOfEx(r.id)===c.id;})};});
@@ -705,12 +898,12 @@ function statsHTML(){
   });
   out+='</div>';
   });
-  out+='</section>';
+  if(rows.length)out+='</section>';
 
   /* cardio */
   var cm={};
   ws.forEach(function(w){(w.cardio||[]).forEach(function(c){
-    (cm[c.m]=cm[c.m]||[]).push({date:w.date,km:c.km,min:c.min,speed:speedOf(c)});
+    (cm[c.m]=cm[c.m]||[]).push({date:w.date,km:c.km,min:c.min,speed:speedOf(c),pace:paceOf(c),gain:c.gain,route:c.route});
   });});
   var names=Object.keys(cm);
   if(names.length){
@@ -719,10 +912,14 @@ function statsHTML(){
       var h=cm[m],tr=trendOf(h,function(c){return c.speed!=null?c.speed:(c.km||0);}),open=!!S.open['c'+m];
       var last=h[h.length-1];
       var sub=last.speed?t('Ostatnio {d}: {v} km/h',{d:dm(last.date),v:fmt(last.speed)}):t('Ostatnio {d}',{d:dm(last.date)});
-      var detail='';
+      var detail='',routed=h.filter(function(x){return x.route;}),lastR=routed[routed.length-1];
+      if(routed.length){
+        var bp=null;routed.forEach(function(x){if(x.pace&&(!bp||x.pace<bp.pace))bp=x;});
+        detail+='<div class="routebox sm" style="margin-top:12px">'+routeSvg(lastR.route)+'<div class="meta">'+esc([dm(lastR.date),lastR.pace?t('tempo {p} min/km',{p:fmtPace(lastR.pace)}):'',lastR.gain?t('przewyższenie {n} m',{n:lastR.gain}):''].filter(Boolean).join(' · '))+'</div>'+(bp?'<div class="meta">'+esc(t('Najlepsze tempo: {p} min/km ({d})',{p:fmtPace(bp.pace),d:dm(bp.date)}))+'</div>':'')+'</div>';
+      }
       if(open){
-        detail='<div style="margin-top:12px">'+h.slice().reverse().map(function(x){
-          return '<div class="srow"><span class="dd">'+dm(x.date)+'</span><span>'+(x.km!=null?dispNum(x.km)+' km':'')+(x.min!=null?' · '+fmtMin(x.min)+' min':'')+'</span><span class="tt">'+(x.speed?fmt(x.speed)+' km/h':'—')+'</span></div>';
+        detail+='<div style="margin-top:12px">'+h.slice().reverse().map(function(x){
+          return '<div class="srow"><span class="dd">'+dm(x.date)+'</span><span>'+(x.km!=null?dispNum(x.km)+' km':'')+(x.min!=null?' · '+fmtMin(x.min)+' min':'')+(x.route&&x.pace?' · '+fmtPace(x.pace)+' /km':'')+'</span><span class="tt">'+(x.speed?fmt(x.speed)+' km/h':'—')+'</span></div>';
         }).join('')+'</div>';
       }
       out+='<div class="card"><button class="xc" data-act="toggle" data-k="c'+esc(m)+'" aria-expanded="'+open+'"><span class="l"><h3>'+esc(m)+'</h3>'+badge(tr)+'<span class="sub">'+sub+'</span></span>'+spark(h.map(function(c){return c.speed!=null?c.speed:(c.km||0);}),tr.kind==='up'?'up':tr.kind==='down'?'down':'flat')+'</button>'+detail+'</div>';
@@ -733,39 +930,55 @@ function statsHTML(){
   return out;
 }
 
+function accHTML(key,title,n,body){
+  return '<details class="acc" data-ck="'+esc(key)+'"'+(S.catOpen[key]?' open':'')+'><summary><span>'+esc(title)+'</span><span class="cnt">'+n+'</span></summary><div class="accbody">'+body+'</div></details>';
+}
 function exercisesHTML(){
   var head='<header class="top"><h1>'+esc(t('Ćwiczenia'))+'</h1><p class="muted">'+esc(t('Twoja lista do wybierania w treningu'))+'</p></header>';
   var tgl=function(k,open){return '<button class="btn sm ghost" data-act="toggle-listdesc" data-k="'+esc(k)+'" aria-expanded="'+open+'" style="white-space:nowrap;padding:0 8px;font-size:14px">'+esc(open?t('Ukryj opis'):t('Pokaż opis'))+'</button>';};
-  var hasCats=(S.meta.categories||[]).length>0;
-  var catOpts=function(cur){return '<option value="">'+esc(t('Bez kategorii'))+'</option>'+S.meta.categories.map(function(c){return '<option value="'+esc(c.id)+'"'+(c.id===cur?' selected':'')+'>'+esc(c.name)+'</option>';}).join('');};
+  var cats=S.meta.categories||[],ccats=S.meta.cardioCats||[],cmap=S.meta.cardioCat||{};
+  var catOpts=function(cs,cur){return '<option value="">'+esc(t('Bez kategorii'))+'</option>'+cs.map(function(c){return '<option value="'+esc(c.id)+'"'+(c.id===cur?' selected':'')+'>'+esc(c.name)+'</option>';}).join('');};
   var exRow=function(e){
     var i=S.meta.exercises.indexOf(e),k='ex:'+e.id,open=!!S.descOpenList[k];
     return '<div class="card stack" style="gap:8px;padding:10px"><div class="exrow"><input class="txt" id="exn-'+i+'" data-chg="exname" data-i="'+i+'" value="'+esc(e.name)+'" maxlength="60" aria-label="'+esc(t('Nazwa ćwiczenia'))+'">'+tgl(k,open)+'<button class="btn sm ghost" data-act="del-exlist" data-i="'+i+'" style="padding:0 8px;font-size:14px">'+esc(t('Usuń'))+'</button></div>'+
-      (hasCats?'<select class="txt" data-chg="excat" data-i="'+i+'" aria-label="'+esc(t('Kategoria'))+'">'+catOpts(e.cat)+'</select>':'')+
+      (cats.length?'<select class="txt" data-chg="excat" data-i="'+i+'" aria-label="'+esc(t('Kategoria'))+'">'+catOpts(cats,e.cat)+'</select>':'')+
       (open?descField(k,e.name,'exd-'+i,t('Opis ćwiczenia (np. maszyna, chwyt, ustawienie)')):'')+'</div>';
   };
-  var rows=groupByCat(S.meta.exercises,true).map(function(g){
-    var head=g.flat?'':'<div class="cathead">'+esc(g.cat?g.cat.name:t('Bez kategorii'))+'</div>';
-    return head+g.items.map(exRow).join('');
-  }).join('');
-  var catRows=(S.meta.categories||[]).map(function(c,i){
-    return '<div class="exrow"><input class="txt" data-chg="catname" data-i="'+i+'" value="'+esc(c.name)+'" maxlength="40" aria-label="'+esc(t('Nazwa kategorii'))+'"><button class="btn sm ghost" data-act="del-cat" data-i="'+i+'" style="padding:0 8px;font-size:14px">'+esc(t('Usuń'))+'</button></div>';
-  }).join('');
-  var cr=S.meta.cardio.map(function(m,i){
-    var k='c:'+m,open=!!S.descOpenList[k];
+  var cRow=function(o){
+    var m=o.name,i=o.i,k='c:'+m,open=!!S.descOpenList[k];
     return '<div class="card stack" style="gap:8px;padding:10px"><div class="exrow"><input class="txt" id="cmn-'+i+'" data-chg="cname" data-i="'+i+'" value="'+esc(m)+'" maxlength="60" aria-label="'+esc(t('Nazwa urządzenia'))+'">'+tgl(k,open)+'<button class="btn sm ghost" data-act="del-cardiolist" data-i="'+i+'" style="padding:0 8px;font-size:14px">'+esc(t('Usuń'))+'</button></div>'+
+      (ccats.length?'<select class="txt" data-chg="ccat" data-i="'+i+'" aria-label="'+esc(t('Kategoria'))+'">'+catOpts(ccats,o.cat)+'</select>':'')+
       (open?descField(k,m,'cmd-'+i,t('Opis urządzenia (np. ustawienie, nachylenie, tempo)')):'')+'</div>';
-  }).join('');
+  };
+  var groups=function(list,cs,pre,rowFn){
+    return groupByCat(list,true,cs).map(function(g){
+      if(g.flat)return g.items.map(rowFn).join('');
+      if(!g.cat&&!g.items.length)return '';
+      return accHTML(pre+(g.cat?g.cat.id:''),g.cat?g.cat.name:t('Bez kategorii'),g.items.length,g.items.map(rowFn).join(''));
+    }).join('');
+  };
+  var catRows=function(cs,chg,del){return cs.map(function(c,i){
+    return '<div class="exrow"><input class="txt" data-chg="'+chg+'" data-i="'+i+'" value="'+esc(c.name)+'" maxlength="40" aria-label="'+esc(t('Nazwa kategorii'))+'"><button class="btn sm ghost" data-act="'+del+'" data-i="'+i+'" style="padding:0 8px;font-size:14px">'+esc(t('Usuń'))+'</button></div>';
+  }).join('');};
+  var cardioList=S.meta.cardio.map(function(m,i){return {name:m,i:i,cat:cmap[m]};});
+  var manage='<details class="acc" data-ck="manage"'+(S.catOpen.manage?' open':'')+'><summary><span>'+esc(t('Kategorie i gotowa lista'))+'</span></summary><div class="accbody">'+
+    '<div class="subh">'+esc(t('Kategorie ćwiczeń'))+'</div>'+catRows(cats,'catname','del-cat')+
+    '<div class="exrow"><input class="txt" id="cat-new" placeholder="'+esc(t('Nowa kategoria'))+'" maxlength="40" aria-label="'+esc(t('Nowa kategoria'))+'"><button class="btn sm" data-act="add-cat">'+esc(t('Dodaj'))+'</button></div>'+
+    '<div class="subh">'+esc(t('Kategorie cardio'))+'</div>'+catRows(ccats,'ccatname','del-ccat')+
+    '<div class="exrow"><input class="txt" id="ccat-new" placeholder="'+esc(t('Nowa kategoria'))+'" maxlength="40" aria-label="'+esc(t('Nowa kategoria'))+'"><button class="btn sm" data-act="add-ccat">'+esc(t('Dodaj'))+'</button></div>'+
+    '<p class="small muted">'+esc(t('Kategorie są opcjonalne. Pomagają pogrupować ćwiczenia, np. według partii mięśni. Usunięcie kategorii nie usuwa ćwiczeń, trafią do „Bez kategorii”.'))+'</p>'+
+    '<button class="btn block" data-act="add-lib">'+esc(t('Dodaj gotową listę ćwiczeń'))+'</button>'+
+    '<p class="small muted">'+esc(t('Dodaje brakujące ćwiczenia i cardio pogrupowane w kategorie. Twoje własne pozycje i historia zostają bez zmian.'))+'</p>'+
+    (S.libMsg?'<p class="small" role="status">'+esc(S.libMsg)+'</p>':'')+'</div></details>';
   return head+
-    '<section class="sec" style="margin-top:4px"><h2>'+esc(t('Kategorie'))+'</h2><div class="exlist">'+catRows+
-    '<div class="exrow"><input class="txt" id="cat-new" placeholder="'+esc(t('Nowa kategoria'))+'" maxlength="40" aria-label="'+esc(t('Nowa kategoria'))+'"><button class="btn sm" data-act="add-cat">'+esc(t('Dodaj'))+'</button></div></div>'+
-    '<p class="small muted">'+esc(t('Kategorie są opcjonalne. Pomagają pogrupować ćwiczenia, np. według partii mięśni. Usunięcie kategorii nie usuwa ćwiczeń, trafią do „Bez kategorii”.'))+'</p></section>'+
-    '<section class="sec"><h2>'+esc(t('Siłownia'))+'</h2><div class="exlist">'+rows+
-    '<div class="exrow"><input class="txt" id="exn-new" placeholder="'+esc(t('Nowe ćwiczenie'))+'" maxlength="60" aria-label="'+esc(t('Nowe ćwiczenie'))+'"><button class="btn sm" data-act="add-exlist">'+esc(t('Dodaj'))+'</button></div>'+
-    (hasCats?'<select class="txt" id="exn-cat" aria-label="'+esc(t('Kategoria'))+'">'+catOpts('')+'</select>':'')+'</div>'+
+    '<section class="sec"><h2>'+esc(t('Siłownia'))+'</h2><div class="exlist">'+groups(S.meta.exercises,cats,'x:',exRow)+
+    '<div class="exrow" style="margin-top:8px"><input class="txt" id="exn-new" placeholder="'+esc(t('Nowe ćwiczenie'))+'" maxlength="60" aria-label="'+esc(t('Nowe ćwiczenie'))+'"><button class="btn sm" data-act="add-exlist">'+esc(t('Dodaj'))+'</button></div>'+
+    (cats.length?'<select class="txt" id="exn-cat" aria-label="'+esc(t('Kategoria'))+'">'+catOpts(cats,'')+'</select>':'')+'</div>'+
     '<p class="small muted">'+esc(t('Usunięcie z listy nie kasuje historii. Dawne treningi zostają w treningach i statystykach.'))+'</p></section>'+
-    '<section class="sec"><h2>'+esc(t('Cardio'))+'</h2><div class="exlist">'+cr+
-    '<div class="exrow"><input class="txt" id="cmn-new" placeholder="'+esc(t('Nowe urządzenie'))+'" maxlength="60" aria-label="'+esc(t('Nowe urządzenie'))+'"><button class="btn sm" data-act="add-cardiolist">'+esc(t('Dodaj'))+'</button></div></div></section>';
+    '<section class="sec"><h2>'+esc(t('Cardio'))+'</h2><div class="exlist">'+groups(cardioList,ccats,'k:',cRow)+
+    '<div class="exrow" style="margin-top:8px"><input class="txt" id="cmn-new" placeholder="'+esc(t('Nowe urządzenie'))+'" maxlength="60" aria-label="'+esc(t('Nowe urządzenie'))+'"><button class="btn sm" data-act="add-cardiolist">'+esc(t('Dodaj'))+'</button></div>'+
+    (ccats.length?'<select class="txt" id="cmn-cat" aria-label="'+esc(t('Kategoria'))+'">'+catOpts(ccats,'')+'</select>':'')+'</div></section>'+
+    '<section class="sec">'+manage+'</section>';
 }
 
 function settingsHTML(){
@@ -774,6 +987,9 @@ function settingsHTML(){
     '<section class="sec" style="margin-top:4px"><h2>'+esc(t('Wygląd'))+'</h2><div class="seg" role="group" aria-label="'+esc(t('Motyw'))+'" style="align-self:flex-start">'+
     [['auto',t('Systemowy')],['light',t('Jasny')],['dark',t('Ciemny')]].map(function(o){return '<button data-act="theme" data-v="'+o[0]+'" aria-pressed="'+(getTheme()===o[0])+'">'+esc(o[1])+'</button>';}).join('')+'</div>'+
     '<p class="small muted">'+esc(t('Systemowy dopasowuje się do ustawień telefonu.'))+'</p></section>'+
+    '<section class="sec"><h2>'+esc(t('Przyciski'))+'</h2><div class="seg" role="group" aria-label="'+esc(t('Przyciski'))+'" style="align-self:flex-start">'+
+    [['text',t('Tekst')],['icons',t('Ikony')]].map(function(o){return '<button data-act="ui" data-v="'+o[0]+'" aria-pressed="'+(UI===o[0])+'">'+esc(o[1])+'</button>';}).join('')+'</div>'+
+    '<p class="small muted">'+esc(t('Ikony zastępują część opisów na przyciskach. Dla czytników ekranu opisy zostają.'))+'</p></section>'+
     '<section class="sec"><h2>'+esc(t('Język'))+'</h2><div class="seg" role="group" aria-label="'+esc(t('Język'))+'" style="align-self:flex-start">'+
     [['pl','Polski'],['en','English'],['de','Deutsch']].map(function(o){return '<button data-act="lang" data-v="'+o[0]+'" lang="'+o[0]+'" aria-pressed="'+(LANG===o[0])+'">'+o[1]+'</button>';}).join('')+'</div></section>'+
     '<section class="sec"><h2>'+esc(t('Aplikacja'))+'</h2><p class="small muted">'+esc(t('Wersja: {v}',{v:isDev?t('lokalna (rozwojowa)'):APP_BUILT+' ('+APP_BUILD+')'}))+'</p>'+
@@ -802,6 +1018,7 @@ function editorHTML(){
       return '<div class="card"><div class="exhead"><h3>'+esc(c.m||'Cardio')+'</h3><div class="exbtns"><button class="btn sm ghost" data-act="toggle-desc" data-ex="c:'+esc(c.m)+'" aria-expanded="'+(!!S.descOpen['c:'+c.m])+'">'+esc(S.descOpen['c:'+c.m]?t('Ukryj opis'):t('Pokaż opis'))+'</button><button class="btn sm ghost" data-act="del-cardio" data-c="'+i+'">'+esc(t('Usuń'))+'</button></div></div>'+
         (S.descOpen['c:'+c.m]?'<div class="descbox">'+(descGet('c:'+c.m)?'<div class="descro" tabindex="0" role="note" aria-label="'+esc(t('Opis urządzenia'))+'">'+esc(descGet('c:'+c.m))+'</div>':'<div class="descro empty" tabindex="0" role="note">'+esc(t('Brak opisu. Dodasz go w zakładce Ćwiczenia.'))+'</div>')+'</div>':'')+
         (pv?'<p class="prevline">'+esc(t('Poprzednio {d}: {v}',{d:dm(pv.date),v:(pv.km!=null?dispNum(pv.km)+' km':'')+(pv.min!=null?' \u00B7 '+fmtMin(pv.min)+' min':'')}))+'</p>':'')+
+        (c.route?'<div class="routebox">'+routeSvg(c.route)+'<div class="meta">'+esc([paceOf(c)?t('tempo {p} min/km',{p:fmtPace(paceOf(c))}):'',c.gain?t('przewyższenie {n} m',{n:c.gain}):''].filter(Boolean).join(' · '))+'</div><button class="btn sm ghost" data-act="del-route" data-c="'+i+'" style="align-self:flex-start">'+esc(t('Usuń trasę'))+'</button></div>':'<button class="btn sm ghost" data-act="gpx-add" data-c="'+i+'" style="margin-bottom:10px">'+esc(t('Dodaj trasę z GPX'))+'</button>')+
         '<div class="cgrid"><label>km<input class="num wide" id="c-km-'+i+'" data-sel inputmode="decimal" data-in="ckm" data-c="'+i+'" value="'+esc(dispNum(c.km))+'" placeholder="'+esc(pv&&pv.km!=null?dispNum(pv.km):'')+'" autocomplete="off"></label>'+
         '<label>'+esc(t('czas (min)'))+'<input class="num wide" id="c-min-'+i+'" data-sel data-in="cmin" data-c="'+i+'" value="'+esc(fmtMin(c.min))+'" placeholder="'+esc(pv&&pv.min!=null?fmtMin(pv.min):'')+'" autocomplete="off"></label>'+
         '<label>km/h<span class="sp" id="c-sp-'+i+'">'+(sp?fmt(sp):'\u2014')+'</span></label></div></div>';
@@ -871,7 +1088,7 @@ function sheetHTML(){
   if(cardio){
     w.cardio.forEach(function(c){used[c.m]=1;});
     allWorkouts().forEach(function(x){(x.cardio||[]).forEach(function(c){usage[c.m]=(usage[c.m]||0)+1;});});
-    list=S.meta.cardio.map(function(m){return {id:m,name:m};});
+    list=S.meta.cardio.map(function(m){return {id:m,name:m,cat:(S.meta.cardioCat||{})[m]};});
   }else{
     w.entries.forEach(function(e){used[e.ex]=1;});
     allWorkouts().forEach(function(x){(x.entries||[]).forEach(function(e){usage[e.ex]=(usage[e.ex]||0)+1;});});
@@ -881,16 +1098,20 @@ function sheetHTML(){
   var sel=S.sheet.sel||[];
   var pickRow=function(e){
     var u=!!used[e.id];
-    return '<label class="pick"><input type="checkbox" name="pick" value="'+esc(e.id)+'"'+(u?' checked disabled':'')+(sel.indexOf(e.id)>-1?' checked':'')+'><span>'+esc(e.name)+'</span>'+(u?'<small class="muted">'+esc(t('w treningu'))+'</small>':'')+'</label>';
+    return '<label class="pick" data-n="'+esc(fold(e.name))+'"><input type="checkbox" name="pick" value="'+esc(e.id)+'"'+(u?' checked disabled':'')+(sel.indexOf(e.id)>-1?' checked':'')+'><span>'+esc(e.name)+'</span>'+(u?'<small class="muted">'+esc(t('w treningu'))+'</small>':'')+'</label>';
   };
-  var rows=cardio?list.map(pickRow).join(''):groupByCat(list,false).map(function(g){
-    return (g.flat?'':'<div class="cathead">'+esc(g.cat?g.cat.name:t('Bez kategorii'))+'</div>')+g.items.map(pickRow).join('');
+  var cs=cardio?(S.meta.cardioCats||[]):(S.meta.categories||[]);
+  var rows=groupByCat(list,false,cs).map(function(g){
+    if(g.flat)return g.items.map(pickRow).join('');
+    return accHTML('p'+(cardio?'k:':'x:')+(g.cat?g.cat.id:''),g.cat?g.cat.name:t('Bez kategorii'),g.items.length,g.items.map(pickRow).join(''));
   }).join('');
   var title=cardio?t('Dodaj cardio'):t('Dodaj ćwiczenia'),ph=cardio?t('Nowe urządzenie'):t('Nowe ćwiczenie');
   return '<div class="scrim" data-act="close-sheet"></div><div class="sheet" role="dialog" aria-modal="true" aria-label="'+esc(title)+'"><div class="in">'+
     '<div class="head"><h2>'+esc(title)+'</h2><button class="btn sm ghost" data-act="close-sheet">'+esc(t('Zamknij'))+'</button></div>'+
-    '<div class="list">'+rows+'</div>'+
+    '<div class="pksearch"><input class="txt" id="pk-q" type="search" placeholder="'+esc(t('Szukaj…'))+'" aria-label="'+esc(t('Szukaj…'))+'" autocomplete="off"></div>'+
+    '<div class="list">'+rows+'<p class="small muted" id="pk-none" hidden>'+esc(t('Nic nie znaleziono.'))+'</p></div>'+
     '<div class="foot"><div class="newrow"><input class="txt" id="new-ex" placeholder="'+esc(ph)+'" maxlength="60" aria-label="'+esc(ph)+'" autocomplete="off"><button class="btn" data-act="new-ex">'+esc(t('Utwórz'))+'</button></div>'+
+    (cardio?'<button class="btn block" data-act="gpx-new">'+esc(t('Importuj trasę z GPX'))+'</button>':'')+
     '<button class="btn primary block" id="add-picked" data-act="add-picked" disabled>'+esc(t('Dodaj do treningu'))+'</button></div></div></div>';
 }
 
@@ -916,7 +1137,7 @@ function softRender(){
 function updatePicked(){
   var n=sheetRoot.querySelectorAll('input[name=pick]:checked:not(:disabled)').length;
   var b=$('#add-picked');if(!b)return;
-  b.disabled=n===0;b.textContent=n?t('Dodaj do treningu ({n})',{n:n}):t('Dodaj do treningu');
+  delete b.dataset.ic;b.disabled=n===0;b.textContent=n?t('Dodaj do treningu ({n})',{n:n}):t('Dodaj do treningu');
 }
 function setSave(t){var e=$('#savestate');if(e)e.textContent=t;}
 
@@ -930,7 +1151,7 @@ function openDraft(id){
 function cleanWorkout(w){
   var o={date:w.date,note:(w.note||'').trim(),cardio:[],entries:[],updated:Date.now()};
   if(w.dur>0)o.dur=Math.round(w.dur);
-  (w.cardio||[]).forEach(function(c){if(c.km!=null||c.min!=null)o.cardio.push({m:(c.m||'').trim()||'Cardio',km:c.km==null?null:c.km,min:c.min==null?null:c.min});});
+  (w.cardio||[]).forEach(function(c){if(c.km!=null||c.min!=null)var oc={m:(c.m||'').trim()||'Cardio',km:c.km==null?null:c.km,min:c.min==null?null:c.min};if(c.route&&c.route.length>1){oc.route=c.route;if(c.gain)oc.gain=c.gain;}o.cardio.push(oc);});
   (w.entries||[]).forEach(function(en){
     var s=(en.sets||[]).filter(function(x){return x.r!=null||x.kg!=null;}).map(function(x){return {r:x.r,kg:x.kg};});
     var note=(en.note||'').trim();
@@ -983,8 +1204,8 @@ function addEntries(ids){
 }
 function confirmTap(el,fn){
   if(el.dataset.armed){fn();return;}
-  var orig=el.textContent;el.dataset.armed='1';el.textContent=t('Potwierdź');el.classList.add('danger');
-  setTimeout(function(){if(el.isConnected&&el.dataset.armed){delete el.dataset.armed;el.textContent=orig;el.classList.remove('danger');}},3500);
+  var orig=el.innerHTML;el.dataset.armed='1';el.textContent=t('Potwierdź');el.classList.add('danger');
+  setTimeout(function(){if(el.isConnected&&el.dataset.armed){delete el.dataset.armed;el.innerHTML=orig;el.classList.remove('danger');}},3500);
 }
 
 /* ---------- actions ---------- */
@@ -1091,6 +1312,10 @@ async function importJsonText(text){
       (m.categories||[]).forEach(function(c){if(!S.meta.categories.some(function(x){return x.id===c.id;}))S.meta.categories.push(c);});
       m.exercises.forEach(function(e){var ex=S.meta.exercises.filter(function(x){return x.id===e.id;})[0];if(!ex)S.meta.exercises.push(e);else{if(!ex.desc&&e.desc)ex.desc=e.desc;if(!ex.cat&&e.cat)ex.cat=e.cat;}});
       m.cardio.forEach(function(c){if(S.meta.cardio.indexOf(c)<0)S.meta.cardio.push(c);});
+      S.meta.cardioCats=S.meta.cardioCats||[];
+      (m.cardioCats||[]).forEach(function(c){if(!S.meta.cardioCats.some(function(x){return x.id===c.id;}))S.meta.cardioCats.push(c);});
+      S.meta.cardioCat=S.meta.cardioCat||{};
+      Object.keys(m.cardioCat||{}).forEach(function(k){if(!S.meta.cardioCat[k]&&S.meta.cardio.indexOf(k)>-1&&S.meta.cardioCats.some(function(x){return x.id===m.cardioCat[k];}))S.meta.cardioCat[k]=m.cardioCat[k];});
       S.meta.cardioDesc=S.meta.cardioDesc||{};
       Object.keys(m.cardioDesc||{}).forEach(function(k){if(!S.meta.cardioDesc[k])S.meta.cardioDesc[k]=m.cardioDesc[k];});
     }
@@ -1109,6 +1334,7 @@ document.addEventListener('click',function(ev){
   switch(act){
     case 'tab':S.tab=el.dataset.v;S.settings=false;render();break;
     case 'theme':setTheme(el.dataset.v);render({keep:true});break;
+    case 'ui':setUI(el.dataset.v);UI=getUI();applyUI();render({keep:true});break;
     case 'lang':setLang(el.dataset.v);render({keep:true});break;
     case 'toggle-listdesc':S.descOpenList[el.dataset.k]=!S.descOpenList[el.dataset.k];render({keep:true});break;
     case 'confirm-desc':{
@@ -1137,6 +1363,9 @@ document.addEventListener('click',function(ev){
     case 'paste-backup':showPastePanel();break;
     case 'copy-text':copyText();break;
     case 'paste-import':{var pt=$('#pastetxt');if(pt)importJsonText(pt.value);break;}
+    case 'gpx-new':gpxPick(-1);break;
+    case 'gpx-add':gpxPick(Number(el.dataset.c));break;
+    case 'del-route':{var rc=S.editing.cardio[Number(el.dataset.c)];if(rc){delete rc.route;delete rc.gain;touch();render({keep:true});}break;}
     case 'import-json':{var fi=$('#imp-file');if(fi)fi.click();break;}
     case 'range':S.range=el.dataset.v;render({keep:true});break;
     case 'toggle':S.open[el.dataset.k]=!S.open[el.dataset.k];render({keep:true});break;
@@ -1216,18 +1445,52 @@ document.addEventListener('click',function(ev){
       S.meta.exercises.forEach(function(x){if(x.cat===dc.id)delete x.cat;});
       S.meta.categories.splice(i,1);Store.saveMeta().catch(function(){});render({keep:true});
     });break;
+    case 'add-ccat':{
+      var cin2=$('#ccat-new'),cn2=cin2?cin2.value.trim():'';if(!cn2)break;
+      S.meta.cardioCats=S.meta.cardioCats||[];
+      if(!S.meta.cardioCats.some(function(x){return x.name.toLowerCase()===cn2.toLowerCase();})){
+        var cid2=slug(cn2)||'kat';while(S.meta.cardioCats.some(function(x){return x.id===cid2;}))cid2+='-'+rid();
+        S.meta.cardioCats.push({id:cid2,name:cn2});Store.saveMeta().catch(function(){});
+      }
+      render({keep:true});break;
+    }
+    case 'del-ccat':confirmTap(el,function(){
+      var dc2=S.meta.cardioCats[i];if(!dc2)return;
+      Object.keys(S.meta.cardioCat||{}).forEach(function(k){if(S.meta.cardioCat[k]===dc2.id)delete S.meta.cardioCat[k];});
+      S.meta.cardioCats.splice(i,1);Store.saveMeta().catch(function(){});render({keep:true});
+    });break;
+    case 'add-lib':S.catOpen.manage=true;addLibrary();render({keep:true});break;
     case 'del-exlist':confirmTap(el,function(){S.meta.exercises.splice(i,1);Store.saveMeta().catch(function(){});render({keep:true});});break;
     case 'add-cardiolist':{
       var inp3=$('#cmn-new'),nm3=inp3?inp3.value.trim():'';if(!nm3)break;
-      if(S.meta.cardio.indexOf(nm3)<0){S.meta.cardio.push(nm3);Store.saveMeta().catch(function(){});}
+      if(S.meta.cardio.indexOf(nm3)<0){
+        S.meta.cardio.push(nm3);
+        var ccs=$('#cmn-cat');if(ccs&&ccs.value){S.meta.cardioCat=S.meta.cardioCat||{};S.meta.cardioCat[nm3]=ccs.value;}
+        Store.saveMeta().catch(function(){});
+      }
       render({keep:true});break;
     }
-    case 'del-cardiolist':confirmTap(el,function(){if(S.meta.cardioDesc)delete S.meta.cardioDesc[S.meta.cardio[i]];S.meta.cardio.splice(i,1);Store.saveMeta().catch(function(){});render({keep:true});});break;
+    case 'del-cardiolist':confirmTap(el,function(){if(S.meta.cardioDesc)delete S.meta.cardioDesc[S.meta.cardio[i]];if(S.meta.cardioCat)delete S.meta.cardioCat[S.meta.cardio[i]];S.meta.cardio.splice(i,1);Store.saveMeta().catch(function(){});render({keep:true});});break;
   }
 });
 
+function pkFilter(q){
+  q=fold(q.trim());var any=false;
+  sheetRoot.querySelectorAll('.pick').forEach(function(l){var ok=!q||l.dataset.n.indexOf(q)>-1;l.hidden=!ok;if(ok)any=true;});
+  sheetRoot.querySelectorAll('details.acc').forEach(function(d){
+    d.hidden=!d.querySelector('.pick:not([hidden])');
+    d.open=q?true:!!S.catOpen[d.dataset.ck];
+  });
+  var nn=document.getElementById('pk-none');if(nn)nn.hidden=any||!q;
+}
+document.addEventListener('toggle',function(ev){
+  var d=ev.target;if(!d||!d.matches||!d.matches('details[data-ck]'))return;
+  var q=document.getElementById('pk-q');if(q&&q.value&&sheetRoot.contains(d))return;
+  S.catOpen[d.dataset.ck]=d.open;
+},true);
 document.addEventListener('input',function(ev){
   var t=ev.target;
+  if(t.id==='pk-q'){pkFilter(t.value);return;}
   if(t.dataset&&t.dataset.draft){var dk=t.dataset.draft;S.descDraft[dk]=t.value;delete S.descSaved[dk];refreshDesc(dk,t);return;}
   var k=t.dataset&&t.dataset.in,w=S.editing;if(!k||!w)return;
   var e=Number(t.dataset.e),s=Number(t.dataset.s),c=Number(t.dataset.c);
@@ -1249,6 +1512,7 @@ document.addEventListener('input',function(ev){
 });
 document.addEventListener('change',function(ev){
   var t=ev.target;
+  if(t.id==='gpx-file'){if(t.files&&t.files[0])gpxLoad(t.files[0]);return;}
   if(t.id==='imp-file'){if(t.files&&t.files[0])importJson(t.files[0]);t.value='';return;}
   if(t.name==='pick'){updatePicked();return;}
   var k=t.dataset&&t.dataset.chg;if(!k)return;
@@ -1257,6 +1521,17 @@ document.addEventListener('change',function(ev){
     var xe=S.meta.exercises[i];if(!xe)return;
     if(t.value)xe.cat=t.value;else delete xe.cat;
     Store.saveMeta().catch(function(){});render({keep:true});return;
+  }
+  if(k==='ccat'){
+    var cm2=S.meta.cardio[i];if(cm2==null)return;
+    S.meta.cardioCat=S.meta.cardioCat||{};
+    if(t.value)S.meta.cardioCat[cm2]=t.value;else delete S.meta.cardioCat[cm2];
+    Store.saveMeta().catch(function(){});render({keep:true});return;
+  }
+  if(k==='ccatname'){
+    var cc2=S.meta.cardioCats[i];if(!cc2)return;
+    if(!v){t.value=cc2.name;return;}
+    cc2.name=v;Store.saveMeta().catch(function(){});render({keep:true});return;
   }
   if(k==='catname'){
     var cc=S.meta.categories[i];if(!cc)return;
@@ -1272,6 +1547,7 @@ document.addEventListener('change',function(ev){
     if(old!==v){
       S.meta.cardioDesc=S.meta.cardioDesc||{};
       if(S.meta.cardioDesc[old]){S.meta.cardioDesc[v]=S.meta.cardioDesc[old];delete S.meta.cardioDesc[old];}
+      if(S.meta.cardioCat&&S.meta.cardioCat[old]){S.meta.cardioCat[v]=S.meta.cardioCat[old];delete S.meta.cardioCat[old];}
       ['c:'+old].forEach(function(ok){var nk='c:'+v;if(S.descOpenList[ok]){S.descOpenList[nk]=true;delete S.descOpenList[ok];}if(S.descDraft[ok]!==undefined){S.descDraft[nk]=S.descDraft[ok];delete S.descDraft[ok];}});
     }
     S.meta.cardio[i]=v;Store.saveMeta().catch(function(){});
