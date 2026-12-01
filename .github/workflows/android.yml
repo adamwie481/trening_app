@@ -24,7 +24,7 @@ jobs:
       - name: Utwórz projekt Androida
         run: |
           npm init -y
-          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/filesystem@7 @capacitor/share@7
+          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/filesystem@7 @capacitor/share@7 @capacitor/local-notifications@7
           OWNER="$(echo "$GITHUB_REPOSITORY_OWNER" | tr '[:upper:]' '[:lower:]')"
           REPO="${GITHUB_REPOSITORY#*/}"
           APP_URL="https://${OWNER}.github.io/${REPO}/" node -e "require('fs').writeFileSync('capacitor.config.json', JSON.stringify({appId:'pl.trening.dziennik',appName:'Dziennik treningowy',webDir:'web',server:{url:process.env.APP_URL,androidScheme:'https'}},null,2))"
@@ -32,19 +32,47 @@ jobs:
           npx cap add android
           npx cap sync android
 
+      - name: Dodaj uprawnienie do powiadomień
+        run: |
+          f=android/app/src/main/AndroidManifest.xml
+          sed -i 's#</manifest>#    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n</manifest>#' "$f"
+          grep -n "POST_NOTIFICATIONS" "$f"
+
       - name: Napraw pasek stanu
         run: |
           f=android/app/src/main/res/values/styles.xml
           sed -i '/<style name="AppTheme/a\        <item name="android:windowOptOutEdgeToEdgeEnforcement">true</item>' "$f"
           grep -c OptOut "$f"
 
-      - name: Zbuduj APK
+      - name: Zmniejsz aplikację (R8 + usuwanie nieużywanych zasobów)
+        run: |
+          f=android/app/build.gradle
+          sed -i 's/minifyEnabled false/minifyEnabled true\n            shrinkResources true\n            signingConfig signingConfigs.debug/' "$f"
+          grep -n -A4 "release {" "$f"
+
+      - name: Zbuduj APK (wersja odchudzona)
+        id: rel
+        continue-on-error: true
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleRelease
+
+      - name: Zbuduj APK (zapasowo, jeśli odchudzona się nie udała)
+        if: steps.rel.outcome == 'failure'
+        working-directory: android
+        run: ./gradlew assembleDebug
+
+      - name: Pokaż rozmiar APK
+        run: |
+          for f in android/app/build/outputs/apk/*/*.apk; do
+            echo "$f: $(du -h "$f" | cut -f1)" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
 
       - uses: actions/upload-artifact@v4
         with:
           name: dziennik-treningowy-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: |
+            android/app/build/outputs/apk/release/app-release.apk
+            android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
